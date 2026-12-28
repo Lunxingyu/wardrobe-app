@@ -240,6 +240,13 @@
   }
   .dropzone:hover, .dropzone.drag{border-color:var(--accent); color:var(--accent); background:var(--accent-soft)}
 
+  .measure-grid{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px}
+  .measure-row{display:flex; gap:8px; align-items:center; margin-top:8px}
+  .measure-row input{flex:1; min-width:0; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:#fdfbf7}
+  .measure-row input:focus{border-color:var(--accent); background:#fff}
+  .measure-row .icon-btn{flex:0 0 auto; color:var(--danger)}
+  .measure-hint{font-size:12px; color:var(--muted); margin-top:8px}
+
   /* settings */
   .sync-log{
     margin-top:10px; font-size:12px; color:var(--muted); background:var(--soft);
@@ -417,6 +424,13 @@
             <label>洗护说明</label>
             <input id="fCare" type="text" placeholder="如：冷水手洗，不可烘干">
           </div>
+          <div class="field full">
+            <label>具体尺寸（cm）</label>
+            <div class="measure-grid" id="measurePresets"></div>
+            <div id="measureCustom"></div>
+            <button type="button" class="btn small" id="btnAddMeasure" style="margin-top:8px">＋ 自定义尺寸</button>
+            <p class="measure-hint">模板随品类自动切换（上装/外套：衣长·胸围·肩宽·袖长；下装：裤长·腰围·裤脚口…），没列到的点「自定义尺寸」加一行即可。</p>
+          </div>
         </div>
       </section>
 
@@ -518,6 +532,18 @@ const SCENES = ["通勤", "约会", "运动", "旅行", "居家", "正式", "休
 const STATUSES = ["在穿", "闲置", "待处理"];
 const FITS = ["", "修身", "合身", "宽松", "廓形"];
 const THICKS = ["", "薄", "适中", "厚"];
+
+// 按类别预置的量体尺寸模板（单位 cm），可再自定义追加
+const MEASURE_PRESETS = {
+  "上装": ["衣长", "胸围", "肩宽", "袖长", "袖口"],
+  "下装": ["裤长", "腰围", "臀围", "大腿围", "裤脚口"],
+  "裙装": ["裙长", "腰围", "臀围", "摆围"],
+  "外套": ["衣长", "胸围", "肩宽", "袖长", "袖口"],
+  "鞋履": ["内长/脚长", "鞋跟高", "鞋底厚"],
+  "包袋": ["长", "宽", "高"],
+  "配饰": ["长", "宽"],
+  "其他": [],
+};
 
 const DB_NAME = "wardrobe_db";
 const STORE = "items";
@@ -656,6 +682,8 @@ const state = {
   formSeasons: new Set(),
   formScenes: new Set(),
   formRating: 0,
+  measureMap: {},      // 模板尺寸：label -> value
+  formCustom: [],      // 自定义尺寸：[{label, value}]
 };
 
 /* ================= 图片处理 ================= */
@@ -740,7 +768,8 @@ function getFilteredItems() {
     if (scene && !(it.scenes || []).includes(scene)) return false;
     if (status && it.status !== status) return false;
     if (kw) {
-      const hay = [it.name, it.brand, it.color, it.shop, it.material, it.note, it.size]
+      const measureText = (it.measurements || []).map((m) => `${m.label} ${m.value}`).join(" ");
+      const hay = [it.name, it.brand, it.color, it.shop, it.material, it.note, it.size, measureText]
         .filter(Boolean).join(" ").toLowerCase();
       if (!hay.includes(kw)) return false;
     }
@@ -873,6 +902,48 @@ function refreshChips() {
   });
 }
 
+/* ================= 尺寸明细 ================= */
+function currentPresets() {
+  return MEASURE_PRESETS[$("#fCat").value] || [];
+}
+
+function renderMeasures() {
+  const presets = currentPresets();
+  $("#measurePresets").innerHTML = presets.map((l) => `
+    <div class="field">
+      <label>${esc(l)}</label>
+      <input type="number" step="0.5" min="0" data-measure="${esc(l)}"
+             value="${esc(state.measureMap[l] || "")}" placeholder="cm">
+    </div>`).join("");
+
+  $("#measureCustom").innerHTML = state.formCustom.map((m, i) => `
+    <div class="measure-row">
+      <input type="text" data-custom-label="${i}" value="${esc(m.label || "")}" placeholder="尺寸名，如 大腿围">
+      <input type="number" step="0.5" min="0" data-custom-value="${i}" value="${esc(m.value || "")}" placeholder="cm">
+      <button type="button" class="icon-btn" data-custom-rm="${i}" title="移除">✕</button>
+    </div>`).join("");
+}
+
+// 切换类别时：离开模板的尺寸挪到自定义；重新进入模板的尺寸挪回模板，避免丢数据/重复
+function migrateMeasuresOnCategoryChange() {
+  const presets = currentPresets();
+  Object.keys(state.measureMap).forEach((label) => {
+    if (!presets.includes(label)) {
+      if (state.measureMap[label] !== "" && !state.formCustom.some((m) => m.label === label)) {
+        state.formCustom.push({ label, value: state.measureMap[label] });
+      }
+      delete state.measureMap[label];
+    }
+  });
+  state.formCustom = state.formCustom.filter((m) => {
+    if (m.label && presets.includes(m.label)) {
+      if (!state.measureMap[m.label]) state.measureMap[m.label] = m.value || "";
+      return false;
+    }
+    return true;
+  });
+}
+
 function openEditor(item) {
   state.editingId = item ? item.id : null;
   state.formImages = item && item.images ? [...item.images] : [];
@@ -881,6 +952,15 @@ function openEditor(item) {
   state.formSeasons = new Set(item && item.seasons ? item.seasons : []);
   state.formScenes = new Set(item && item.scenes ? item.scenes : []);
   state.formRating = item && item.rating ? item.rating : 0;
+  state.measureMap = {};
+  state.formCustom = [];
+  const cat = item ? item.category || CATEGORIES[0] : CATEGORIES[0];
+  const presets = MEASURE_PRESETS[cat] || [];
+  (item && Array.isArray(item.measurements) ? item.measurements : []).forEach((m) => {
+    if (!m || !m.label) return;
+    if (presets.includes(m.label)) state.measureMap[m.label] = m.value != null ? String(m.value) : "";
+    else state.formCustom.push({ label: String(m.label), value: m.value != null ? String(m.value) : "" });
+  });
 
   $("#editorTitle").textContent = item ? "编辑单品" : "添加单品";
   $("#btnDelete").classList.toggle("hidden", !item);
@@ -905,6 +985,7 @@ function openEditor(item) {
 
   renderFormImages();
   refreshChips();
+  renderMeasures();
   $("#editorModal").hidden = false;
   document.body.style.overflow = "hidden";
   setTimeout(() => $("#fName").focus(), 50);
@@ -926,6 +1007,20 @@ async function saveEditor() {
 
   const old = state.editingId ? state.items.find((i) => i.id === state.editingId) : null;
   const now = Date.now();
+
+  // 汇总尺寸：模板输入 + 自定义行（仅保留有值且名称非空的，同名去重）
+  const measureDedupe = new Map();
+  currentPresets().forEach((label) => {
+    const v = String(state.measureMap[label] == null ? "" : state.measureMap[label]).trim();
+    if (v !== "") measureDedupe.set(label, v);
+  });
+  state.formCustom.forEach((m) => {
+    const label = String(m.label || "").trim();
+    const v = String(m.value == null ? "" : m.value).trim();
+    if (label && v !== "" && !measureDedupe.has(label)) measureDedupe.set(label, v);
+  });
+  const measurements = Array.from(measureDedupe, ([label, value]) => ({ label, value }));
+
   const item = {
     id: old ? old.id : uid(),
     name,
@@ -944,6 +1039,7 @@ async function saveEditor() {
     seasons: Array.from(state.formSeasons),
     scenes: Array.from(state.formScenes),
     care: $("#fCare").value.trim(),
+    measurements,
     rating: state.formRating,
     wearCount,
     lastWorn: $("#fLastWorn").value || "",
@@ -1059,6 +1155,11 @@ function normalizeItem(raw) {
     seasons: Array.isArray(raw.seasons) ? raw.seasons.filter((s) => SEASONS.includes(s)) : [],
     scenes: Array.isArray(raw.scenes) ? raw.scenes.filter((s) => SCENES.includes(s)) : [],
     care: raw.care || "",
+    measurements: Array.isArray(raw.measurements)
+      ? raw.measurements
+          .filter((m) => m && typeof m === "object" && String(m.label || "").trim())
+          .map((m) => ({ label: String(m.label).trim(), value: String(m.value == null ? "" : m.value).trim() }))
+      : [],
     rating: Number.isFinite(raw.rating) ? Math.min(5, Math.max(0, Math.round(raw.rating))) : 0,
     wearCount: Number.isFinite(raw.wearCount) ? raw.wearCount : 0,
     lastWorn: raw.lastWorn || "",
@@ -1415,6 +1516,34 @@ function bindEvents() {
     if (!b) return;
     state.formRating = Number(b.dataset.star);
     refreshChips();
+  });
+
+  // 尺寸明细
+  $("#fCat").addEventListener("change", () => {
+    migrateMeasuresOnCategoryChange();
+    renderMeasures();
+  });
+  $("#measurePresets").addEventListener("input", (e) => {
+    const el = e.target.closest("[data-measure]");
+    if (el) state.measureMap[el.dataset.measure] = el.value;
+  });
+  $("#measureCustom").addEventListener("input", (e) => {
+    const labelEl = e.target.closest("[data-custom-label]");
+    if (labelEl) { state.formCustom[Number(labelEl.dataset.customLabel)].label = labelEl.value; return; }
+    const valEl = e.target.closest("[data-custom-value]");
+    if (valEl) state.formCustom[Number(valEl.dataset.customValue)].value = valEl.value;
+  });
+  $("#measureCustom").addEventListener("click", (e) => {
+    const rm = e.target.closest("[data-custom-rm]");
+    if (!rm) return;
+    state.formCustom.splice(Number(rm.dataset.customRm), 1);
+    renderMeasures();
+  });
+  $("#btnAddMeasure").addEventListener("click", () => {
+    state.formCustom.push({ label: "", value: "" });
+    renderMeasures();
+    const inputs = $("#measureCustom").querySelectorAll("[data-custom-label]");
+    if (inputs.length) inputs[inputs.length - 1].focus();
   });
 
   // 保存/删除
