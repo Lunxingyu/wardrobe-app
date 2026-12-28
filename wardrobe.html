@@ -56,6 +56,18 @@
   .search input:focus{border-color:var(--accent)}
   .search::before{content:"⌕"; position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:16px}
 
+  .sync-pill{
+    border:1px solid var(--line); background:var(--panel); color:var(--muted);
+    border-radius:999px; padding:8px 12px; font-size:12px; white-space:nowrap;
+    transition:.15s;
+  }
+  .sync-pill:hover{border-color:#cfc5b4}
+  .sync-pill.ok{color:#3d6b45; border-color:#cfe0d2; background:#f2f7f2}
+  .sync-pill.busy{color:var(--accent); border-color:#efd5c6; background:var(--accent-soft)}
+  .sync-pill.err{color:var(--danger); border-color:#ecc7c4; background:#fdf3f2}
+  .auto-row{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink); margin-top:12px; cursor:pointer; user-select:none}
+  .auto-row input{width:16px; height:16px; accent-color:var(--accent)}
+
   .btn{
     border:1px solid var(--line); background:var(--panel); border-radius:10px;
     padding:9px 14px; white-space:nowrap; transition:.15s;
@@ -296,6 +308,7 @@
       <input id="searchInput" type="search" placeholder="搜索名称、品牌、颜色、店铺…">
     </div>
     <button class="btn accent" id="btnAdd">＋ 添加单品</button>
+    <button class="sync-pill" id="syncPill" title="同步状态 · 点击打开同步设置">未配置同步</button>
     <button class="btn" id="btnData">数据 · 同步</button>
   </div>
 </header>
@@ -513,6 +526,10 @@
           <button class="btn accent" id="btnPull">↓ 从 GitHub 拉取</button>
           <button class="btn" id="btnPush">↑ 推送到 GitHub</button>
         </div>
+        <label class="auto-row">
+          <input type="checkbox" id="ghAuto" checked>
+          自动同步（打开/切回页面自动拉取，改完约 3 秒自动推送并自动合并）
+        </label>
         <div class="sync-log" id="syncLog">未同步。仓库需先有一次提交（例如初始化一个 README）。</div>
         <p class="hint" style="margin-top:10px">Token 仅保存在本机浏览器 localStorage 中。拉取会覆盖本地数据，推送会覆盖远端数据文件，操作前都会二次确认。</p>
       </section>
@@ -549,6 +566,8 @@ const DB_NAME = "wardrobe_db";
 const STORE = "items";
 const LS_FALLBACK = "wardrobe_items_fallback";
 const LS_GH = "wardrobe_gh_cfg";
+const LS_TOMB = "wardrobe_tombstones";
+const LS_META = "wardrobe_sync_meta";
 const GH_DEFAULTS = { owner: "Lunxingyu", repo: "wardrobe-data", branch: "main", path: "wardrobe.json" };
 
 /* ================= 工具 ================= */
@@ -684,7 +703,9 @@ const state = {
   formRating: 0,
   measureMap: {},      // 模板尺寸：label -> value
   formCustom: [],      // 自定义尺寸：[{label, value}]
+  tombstones: [],      // 删除记录：[{id, updatedAt}]，多端合并时防止已删单品"复活"
 };
+const syncMeta = { dirty: false, lastSyncAt: 0, lastError: "" };
 
 /* ================= 图片处理 ================= */
 function compressImage(file, maxDim = 1000, quality = 0.78) {
@@ -1058,6 +1079,7 @@ async function saveEditor() {
       state.items.push(item);
     }
     await persistItem(item);
+    markLocalChange();
     closeModal("editorModal");
     renderAll();
     toast(old ? "已保存修改" : "已添加到衣橱");
@@ -1073,8 +1095,11 @@ async function deleteEditing() {
   if (!ok) return;
   const id = state.editingId;
   state.items = state.items.filter((i) => i.id !== id);
+  state.tombstones = (state.tombstones || []).filter((t) => t.id !== id).concat([{ id, updatedAt: Date.now() }]);
+  saveTomb();
   try {
     await removeItem(id);
+    markLocalChange();
     closeModal("editorModal");
     renderAll();
     toast("已删除");
@@ -1091,6 +1116,7 @@ async function markWorn(id) {
   it.updatedAt = Date.now();
   try {
     await persistItem(it);
+    markLocalChange();
     renderAll();
     toast(`「${it.name}」穿着次数 +1`);
   } catch (e) {
@@ -1129,9 +1155,10 @@ function confirmDialog(title, message, okText = "确定", danger = false) {
 function buildPayload() {
   return {
     app: "wardrobe",
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     items: state.items,
+    deleted: state.tombstones || [],
   };
 }
 
@@ -1171,14 +1198,28 @@ function normalizeItem(raw) {
   };
 }
 
+function normalizeDeleted(raw) {
+  return Array.isArray(raw)
+    ? raw.filter((t) => t && typeof t === "object" && t.id)
+        .map((t) => ({ id: String(t.id), updatedAt: Number.isFinite(t.updatedAt) ? t.updatedAt : 0 }))
+    : [];
+}
+
+function parsePayloadObj(data) {
+  const arr = Array.isArray(data) ? data : data && data.items;
+  if (!Array.isArray(arr)) throw new Error("JSON 里没有 items 数组");
+  return {
+    items: arr.map(normalizeItem).filter(Boolean),
+    deleted: Array.isArray(data) ? [] : normalizeDeleted(data && data.deleted),
+  };
+}
+
 function parsePayload(text) {
   let data;
   try { data = JSON.parse(text); } catch (e) { throw new Error("文件不是合法的 JSON"); }
-  const arr = Array.isArray(data) ? data : data && data.items;
-  if (!Array.isArray(arr)) throw new Error("JSON 里没有 items 数组");
-  const items = arr.map(normalizeItem).filter(Boolean);
-  if (!items.length) throw new Error("没有可导入的有效单品");
-  return items;
+  const obj = parsePayloadObj(data);
+  if (!obj.items.length) throw new Error("没有可导入的有效单品");
+  return obj.items;
 }
 
 function exportJSON() {
@@ -1244,8 +1285,17 @@ async function importJSONTextV2(text) {
 
   try {
     state.items = result;
+    if (mode === "overwrite") {
+      state.tombstones = [];
+    } else {
+      // 合并导入：文件里的单品如果比本地删除记录新，则撤销对应墓碑
+      const incomingMap = new Map(incoming.map((i) => [i.id, i.updatedAt || 0]));
+      state.tombstones = state.tombstones.filter((t) => !(incomingMap.has(t.id) && incomingMap.get(t.id) > (t.updatedAt || 0)));
+    }
+    saveTomb();
     await replaceAllStorage(result);
     renderAll();
+    markLocalChange();
     toast(mode === "overwrite" ? `已覆盖导入 ${incoming.length} 件` : `已合并，共 ${result.length} 件`);
   } catch (e) {
     toast("导入失败：" + e.message, true);
@@ -1266,6 +1316,7 @@ function ghCfgFromForm() {
     branch: $("#ghBranch").value.trim() || GH_DEFAULTS.branch,
     path: ($("#ghPath").value.trim() || GH_DEFAULTS.path).replace(/^\/+/, ""),
     token: $("#ghToken").value.trim(),
+    auto: $("#ghAuto") ? $("#ghAuto").checked : true,
   };
 }
 function ghValidate(cfg) {
@@ -1290,29 +1341,146 @@ async function ghApi(cfg, apiPath, { method = "GET", body, raw = false } = {}) {
   if (!res.ok) {
     let detail = "";
     try { detail = (await res.text()).slice(0, 180); } catch (_) {}
-    if (res.status === 401) throw new Error("Token 无效或已过期（401）");
-    if (res.status === 403) throw new Error("没有权限，检查 Token 是否授予该仓库 Contents 读写（403）");
-    if (res.status === 404) throw new Error("仓库或分支不存在，检查所有者 / 仓库名 / 分支（404）");
-    throw new Error(`GitHub 请求失败（${res.status}）：${detail}`);
+    const err = new Error();
+    if (res.status === 401) err.message = "Token 无效或已过期（401）";
+    else if (res.status === 403) err.message = "没有权限，检查 Token 是否授予该仓库 Contents 读写（403）";
+    else if (res.status === 404) err.message = "仓库或分支不存在，检查所有者 / 仓库名 / 分支（404）";
+    else err.message = `GitHub 请求失败（${res.status}）：${detail}`;
+    err.status = res.status;
+    throw err;
   }
   return raw ? res : res.json();
 }
 
+/* ---------- 同步元数据 / 墓碑 ---------- */
+function loadTomb() {
+  try { return normalizeDeleted(JSON.parse(localStorage.getItem(LS_TOMB) || "[]")); } catch (_) { return []; }
+}
+function saveTomb() {
+  try { localStorage.setItem(LS_TOMB, JSON.stringify(state.tombstones || [])); } catch (_) {}
+}
+function loadMeta() {
+  try {
+    const m = JSON.parse(localStorage.getItem(LS_META) || "{}");
+    return { dirty: !!m.dirty, lastSyncAt: Number(m.lastSyncAt) || 0, lastError: String(m.lastError || "") };
+  } catch (_) { return { dirty: false, lastSyncAt: 0, lastError: "" }; }
+}
+function saveMeta() {
+  try { localStorage.setItem(LS_META, JSON.stringify(syncMeta)); } catch (_) {}
+}
+function ghCfg() {
+  const c = ghLoadCfg();
+  return {
+    owner: c.owner || GH_DEFAULTS.owner,
+    repo: c.repo || GH_DEFAULTS.repo,
+    branch: c.branch || GH_DEFAULTS.branch,
+    path: c.path || GH_DEFAULTS.path,
+    token: c.token || "",
+    auto: c.auto !== false,
+  };
+}
+
+/* ---------- 合并规则：同 id 取 updatedAt 较新；墓碑防止已删单品复活 ---------- */
+function mergeWardrobe(localItems, localTomb, remoteItems, remoteTomb) {
+  const tomb = new Map();
+  const addTomb = (list) => (list || []).forEach((t) => {
+    if (!t || !t.id) return;
+    const ts = t.updatedAt || 0;
+    if (ts > (tomb.get(t.id) || 0)) tomb.set(t.id, ts);
+  });
+  addTomb(remoteTomb);
+  addTomb(localTomb);
+
+  const map = new Map();
+  [...(remoteItems || []), ...(localItems || [])].forEach((it) => {
+    if (!it || !it.id) return;
+    const cur = map.get(it.id);
+    if (!cur || (it.updatedAt || 0) > (cur.updatedAt || 0)) map.set(it.id, it);
+  });
+
+  for (const [id, it] of Array.from(map)) {
+    const ts = tomb.get(id) || 0;
+    if (ts && ts >= (it.updatedAt || 0)) map.delete(id);
+  }
+
+  // 墓碑只保留 60 天内、且对应单品确实不存在的
+  const cutoff = Date.now() - 60 * 86400000;
+  const deleted = [];
+  for (const [id, ts] of tomb) {
+    if (ts < cutoff) continue;
+    if (map.has(id)) continue;
+    deleted.push({ id, updatedAt: ts });
+  }
+  return { items: Array.from(map.values()), deleted };
+}
+
+function fpOf(items, deleted) {
+  const a = (items || []).map((i) => `${i.id}:${i.updatedAt || 0}`).sort().join("|");
+  const b = (deleted || []).map((t) => `${t.id}:${t.updatedAt || 0}`).sort().join("|");
+  return a + "#" + b;
+}
+
+/* ---------- 远端读写 ---------- */
+async function ghFetchRemote(cfg) {
+  const { owner, repo, branch, path } = cfg;
+  const ref = await ghApi(cfg, `/repos/${owner}/${repo}/git/ref/heads/${branch}`);
+  const parentSha = ref.object.sha;
+  const commit = await ghApi(cfg, `/repos/${owner}/${repo}/git/commits/${parentSha}`);
+  const tree = await ghApi(cfg, `/repos/${owner}/${repo}/git/trees/${commit.tree.sha}?recursive=1`);
+  const file = (tree.tree || []).find((t) => t.path === path);
+  let payload = null;
+  if (file) {
+    const res = await ghApi(cfg, `/repos/${owner}/${repo}/git/blobs/${file.sha}`, { raw: true });
+    const text = await res.text();
+    let data;
+    try { data = JSON.parse(text); } catch (e) { throw new Error("云端数据文件不是合法 JSON"); }
+    payload = parsePayloadObj(data);
+  }
+  return { parentSha, parentTreeSha: commit.tree.sha, payload };
+}
+
+async function ghPushObj(cfg, payloadObj, parentSha, parentTreeSha) {
+  const { owner, repo, branch, path } = cfg;
+  const text = JSON.stringify(payloadObj, null, 1);
+  const blob = await ghApi(cfg, `/repos/${owner}/${repo}/git/blobs`, {
+    method: "POST",
+    body: { content: b64utf8(text), encoding: "base64" },
+  });
+  const newTree = await ghApi(cfg, `/repos/${owner}/${repo}/git/trees`, {
+    method: "POST",
+    body: { base_tree: parentTreeSha, tree: [{ path, mode: "100644", type: "blob", sha: blob.sha }] },
+  });
+  const stamp = new Date().toLocaleString("zh-CN", { hour12: false });
+  const newCommit = await ghApi(cfg, `/repos/${owner}/${repo}/git/commits`, {
+    method: "POST",
+    body: { message: `衣橱数据更新：${payloadObj.items.length} 件 (${stamp})`, tree: newTree.sha, parents: [parentSha] },
+  });
+  try {
+    await ghApi(cfg, `/repos/${owner}/${repo}/git/refs/heads/${branch}`, {
+      method: "PATCH",
+      body: { sha: newCommit.sha, force: false },
+    });
+  } catch (e) {
+    if (e.status === 422 || e.status === 409) {
+      const conflict = new Error("远端刚有新提交，重新合并中");
+      conflict.code = "conflict";
+      throw conflict;
+    }
+    throw e;
+  }
+  return newCommit.sha;
+}
+
+/* ---------- 手动拉取 / 推送 ---------- */
 async function ghPull() {
   const cfg = ghCfgFromForm();
+  cfg.auto = $("#ghAuto").checked;
   try {
     ghValidate(cfg);
     setSyncLog("正在拉取…");
-    const { owner, repo, branch, path } = cfg;
-    const ref = await ghApi(cfg, `/repos/${owner}/${repo}/git/ref/heads/${branch}`);
-    const commit = await ghApi(cfg, `/repos/${owner}/${repo}/git/commits/${ref.object.sha}`);
-    const tree = await ghApi(cfg, `/repos/${owner}/${repo}/git/trees/${commit.tree.sha}?recursive=1`);
-    const file = (tree.tree || []).find((t) => t.path === path);
-    if (!file) throw new Error(`仓库 ${branch} 分支里没有找到 ${path}，请先做一次推送`);
-
-    const res = await ghApi(cfg, `/repos/${owner}/${repo}/git/blobs/${file.sha}`, { raw: true });
-    const text = await res.text();
-    const incoming = parsePayload(text);
+    const remote = await ghFetchRemote(cfg);
+    if (!remote.payload) throw new Error(`${cfg.branch} 分支里没有找到 ${cfg.path}，请先做一次推送`);
+    const incoming = remote.payload.items;
 
     if (state.items.length) {
       const ok = await confirmDialog(
@@ -1323,14 +1491,19 @@ async function ghPull() {
       if (!ok) { setSyncLog("已取消拉取"); return; }
     }
     state.items = incoming;
+    state.tombstones = remote.payload.deleted;
+    saveTomb();
     await replaceAllStorage(incoming);
     renderAll();
     ghSaveCfg(cfg);
+    syncMeta.dirty = false; syncMeta.lastSyncAt = Date.now(); syncMeta.lastError = "";
+    saveMeta(); updateSyncPill();
     const t = new Date().toLocaleTimeString();
     setSyncLog(`✔ 拉取成功：${incoming.length} 件（${t}），已覆盖本地数据`, "ok");
     toast("已从 GitHub 拉取");
   } catch (e) {
     console.error(e);
+    syncMeta.lastError = e.message; saveMeta(); updateSyncPill();
     setSyncLog("✘ " + e.message, "err");
     toast("拉取失败：" + e.message, true);
   }
@@ -1338,12 +1511,14 @@ async function ghPull() {
 
 async function ghPush() {
   const cfg = ghCfgFromForm();
+  cfg.auto = $("#ghAuto").checked;
   try {
     ghValidate(cfg);
     setSyncLog("正在推送…");
-    const { owner, repo, branch, path } = cfg;
+    const { owner, repo, path } = cfg;
 
-    const payload = JSON.stringify(buildPayload(), null, 1);
+    const payloadObj = buildPayload();
+    const payload = JSON.stringify(payloadObj, null, 1);
     const ok = await confirmDialog(
       "推送到 GitHub",
       `将把本地 ${state.items.length} 件单品（约 ${(new Blob([payload]).size / 1048576).toFixed(2)} MB）写入 ${owner}/${repo} 的 ${path}，会覆盖远端该文件。确定吗？`,
@@ -1351,42 +1526,121 @@ async function ghPush() {
     );
     if (!ok) { setSyncLog("已取消推送"); return; }
 
-    const ref = await ghApi(cfg, `/repos/${owner}/${repo}/git/ref/heads/${branch}`);
-    const parentSha = ref.object.sha;
-    const parentCommit = await ghApi(cfg, `/repos/${owner}/${repo}/git/commits/${parentSha}`);
-
-    const blob = await ghApi(cfg, `/repos/${owner}/${repo}/git/blobs`, {
-      method: "POST",
-      body: { content: b64utf8(payload), encoding: "base64" },
-    });
-    const newTree = await ghApi(cfg, `/repos/${owner}/${repo}/git/trees`, {
-      method: "POST",
-      body: {
-        base_tree: parentCommit.tree.sha,
-        tree: [{ path, mode: "100644", type: "blob", sha: blob.sha }],
-      },
-    });
-    const stamp = new Date().toLocaleString("zh-CN", { hour12: false });
-    const newCommit = await ghApi(cfg, `/repos/${owner}/${repo}/git/commits`, {
-      method: "POST",
-      body: {
-        message: `衣橱数据更新：${state.items.length} 件 (${stamp})`,
-        tree: newTree.sha,
-        parents: [parentSha],
-      },
-    });
-    await ghApi(cfg, `/repos/${owner}/${repo}/git/refs/heads/${branch}`, {
-      method: "PATCH",
-      body: { sha: newCommit.sha, force: false },
-    });
+    const remote = await ghFetchRemote(cfg);
+    const newSha = await ghPushObj(cfg, payloadObj, remote.parentSha, remote.parentTreeSha);
 
     ghSaveCfg(cfg);
-    setSyncLog(`✔ 推送成功：${state.items.length} 件，commit ${newCommit.sha.slice(0, 7)}`, "ok");
+    syncMeta.dirty = false; syncMeta.lastSyncAt = Date.now(); syncMeta.lastError = "";
+    saveMeta(); updateSyncPill();
+    setSyncLog(`✔ 推送成功：${state.items.length} 件，commit ${newSha.slice(0, 7)}`, "ok");
     toast("已推送到 GitHub");
   } catch (e) {
     console.error(e);
+    syncMeta.lastError = e.message; saveMeta(); updateSyncPill();
     setSyncLog("✘ " + e.message, "err");
     toast("推送失败：" + e.message, true);
+  }
+}
+
+/* ---------- 自动同步 ---------- */
+let syncing = false;
+let autoTimer = null;
+
+function updateSyncPill() {
+  const el = $("#syncPill");
+  if (!el) return;
+  const cfg = ghCfg();
+  let cls = "", text = "", title = "同步状态 · 点击打开同步设置";
+  if (!cfg.token) {
+    text = "未配置同步";
+  } else if (syncing) {
+    text = "同步中…"; cls = "busy";
+  } else if (syncMeta.lastError) {
+    text = "同步失败"; cls = "err"; title = "同步失败：" + syncMeta.lastError + "（点击查看）";
+  } else if (syncMeta.dirty) {
+    text = "待同步…"; cls = "busy";
+  } else if (syncMeta.lastSyncAt) {
+    const d = new Date(syncMeta.lastSyncAt);
+    text = `已同步 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    cls = "ok";
+  } else {
+    text = "等待同步";
+  }
+  el.textContent = text;
+  el.className = "sync-pill" + (cls ? " " + cls : "");
+  el.title = title;
+}
+
+function scheduleAutoSync(delay = 3500) {
+  const cfg = ghCfg();
+  if (!cfg.auto || !cfg.token) return;
+  clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => { autoTimer = null; autoSync(); }, delay);
+}
+
+function markLocalChange() {
+  syncMeta.dirty = true;
+  saveMeta();
+  updateSyncPill();
+  scheduleAutoSync(3500);
+}
+
+async function autoSync() {
+  if (syncing) return false;
+  const cfg = ghCfg();
+  if (!cfg.token || !cfg.auto) { updateSyncPill(); return false; }
+  syncing = true;
+  updateSyncPill();
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const remote = await ghFetchRemote(cfg);
+      const rItems = remote.payload ? remote.payload.items : [];
+      const rDel = remote.payload ? remote.payload.deleted : [];
+      const merged = mergeWardrobe(state.items, state.tombstones, rItems, rDel);
+      const localFp = fpOf(state.items, state.tombstones);
+      const mergedFp = fpOf(merged.items, merged.deleted);
+      const remoteFp = fpOf(rItems, rDel);  // 远端还没有数据文件时等价于空集合，避免空推一次
+
+      if (mergedFp !== localFp) {
+        state.items = merged.items;
+        state.tombstones = merged.deleted;
+        saveTomb();
+        await replaceAllStorage(state.items);
+        renderAll();
+      }
+      if (mergedFp === remoteFp) {
+        syncMeta.dirty = false; syncMeta.lastSyncAt = Date.now(); syncMeta.lastError = "";
+        saveMeta();
+        return true;
+      }
+      const payloadObj = {
+        app: "wardrobe", version: 2, exportedAt: new Date().toISOString(),
+        items: merged.items, deleted: merged.deleted,
+      };
+      try {
+        await ghPushObj(cfg, payloadObj, remote.parentSha, remote.parentTreeSha);
+        syncMeta.dirty = false; syncMeta.lastSyncAt = Date.now(); syncMeta.lastError = "";
+        saveMeta();
+        return true;
+      } catch (e) {
+        if (e.code === "conflict") continue;
+        throw e;
+      }
+    }
+    throw new Error("远端频繁变动，稍后自动重试");
+  } catch (e) {
+    console.warn("自动同步失败：", e);
+    syncMeta.lastError = e.message || String(e);
+    saveMeta();
+    return false;
+  } finally {
+    syncing = false;
+    updateSyncPill();
+    if (syncMeta.lastError) {
+      setSyncLog("✘ 自动同步失败：" + syncMeta.lastError, "err");
+    } else if (syncMeta.lastSyncAt) {
+      setSyncLog(`✔ 自动同步完成：${state.items.length} 件（${new Date(syncMeta.lastSyncAt).toLocaleTimeString()}）`, "ok");
+    }
   }
 }
 
@@ -1401,9 +1655,11 @@ function bindEvents() {
     $("#ghBranch").value = cfg.branch || GH_DEFAULTS.branch;
     $("#ghPath").value = cfg.path || GH_DEFAULTS.path;
     $("#ghToken").value = cfg.token || "";
+    $("#ghAuto").checked = cfg.auto !== false;
     $("#dataModal").hidden = false;
     document.body.style.overflow = "hidden";
   });
+  $("#syncPill").addEventListener("click", () => $("#btnData").click());
 
   // 关闭弹窗
   document.addEventListener("click", (e) => {
@@ -1576,6 +1832,10 @@ function bindEvents() {
       ghSaveCfg(cfg);
       setSyncLog("✔ 配置已保存在本机浏览器", "ok");
       toast("配置已保存");
+      syncMeta.lastError = "";
+      saveMeta();
+      updateSyncPill();
+      scheduleAutoSync(400);
     } catch (e) {
       setSyncLog("✘ " + e.message, "err");
     }
@@ -1589,10 +1849,25 @@ async function init() {
   initSelects();
   bindEvents();
   state.items = await loadAll();
+  state.tombstones = loadTomb();
+  Object.assign(syncMeta, loadMeta());
   renderAll();
+  updateSyncPill();
   if (storageMode === "ls") {
     toast("当前浏览器不支持 IndexedDB，已降级到本地存储（容量有限，请及时导出备份）", true);
   }
+
+  // 自动同步触发点：打开页面、切回标签页、网络恢复、每分钟轮询、本地改动后（见 markLocalChange）
+  const autoReady = () => { const c = ghCfg(); return c.token && c.auto; };
+  if (autoReady()) setTimeout(() => autoSync(), 1200);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && autoReady()) autoSync();
+  });
+  window.addEventListener("online", () => { if (autoReady()) autoSync(); });
+  setInterval(() => {
+    if (document.hidden) return;
+    if (autoReady()) autoSync();
+  }, 60000);
 }
 
 init().catch((e) => {
