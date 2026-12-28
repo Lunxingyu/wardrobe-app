@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>衣橱 · Wardrobe</title>
+<style>
+  :root{
+    --bg:#f5f1ea;
+    --panel:#ffffff;
+    --ink:#221d18;
+    --muted:#867d70;
+    --line:#e7e0d4;
+    --soft:#f0ebe1;
+    --accent:#b9542a;
+    --accent-soft:#fbeee6;
+    --gold:#d99a2b;
+    --danger:#b3332c;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(40,30,15,.05), 0 8px 24px rgba(40,30,15,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  h1,h2,h3,p{margin:0}
+  .hidden{display:none !important}
+
+  /* header */
+  header.top{
+    position:sticky; top:0; z-index:20;
+    background:rgba(245,241,234,.92); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-inner{
+    max-width:1180px; margin:0 auto; padding:14px 24px;
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:baseline; gap:10px; margin-right:auto}
+  .brand h1{
+    font-family:Georgia,"Songti SC",serif; font-size:24px; font-weight:600; letter-spacing:.5px;
+  }
+  .brand span{color:var(--muted); font-size:12px; letter-spacing:2px; text-transform:uppercase}
+  .search{
+    position:relative;
+  }
+  .search input{
+    width:240px; padding:9px 12px 9px 34px; border-radius:999px;
+    border:1px solid var(--line); background:var(--panel); outline:none;
+  }
+  .search input:focus{border-color:var(--accent)}
+  .search::before{content:"⌕"; position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:16px}
+
+  .btn{
+    border:1px solid var(--line); background:var(--panel); border-radius:10px;
+    padding:9px 14px; white-space:nowrap; transition:.15s;
+  }
+  .btn:hover{border-color:#cfc5b4; background:#fffdf9}
+  .btn.primary{background:var(--ink); border-color:var(--ink); color:#fff}
+  .btn.primary:hover{background:#3a3128}
+  .btn.accent{background:var(--accent); border-color:var(--accent); color:#fff}
+  .btn.accent:hover{background:#a04822}
+  .btn.danger{color:var(--danger); border-color:#ecc7c4}
+  .btn.danger:hover{background:#fdf1f0}
+  .btn.small{padding:6px 10px; font-size:13px; border-radius:8px}
+  .btn:disabled{opacity:.5; cursor:not-allowed}
+
+  main{max-width:1180px; margin:0 auto; padding:24px}
+
+  /* stats */
+  .stats{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px}
+  .stat{
+    flex:1 1 150px; background:var(--panel); border:1px solid var(--line);
+    border-radius:12px; padding:12px 16px;
+  }
+  .stat b{display:block; font-family:Georgia,"Songti SC",serif; font-size:26px; font-weight:600; line-height:1.2}
+  .stat span{color:var(--muted); font-size:12px}
+
+  /* filters */
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:18px}
+  .toolbar select{
+    padding:8px 26px 8px 12px; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23867d70' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;
+    appearance:none; -webkit-appearance:none;
+  }
+  .toolbar select.active{border-color:var(--accent); background-color:var(--accent-soft)}
+  .toolbar .spacer{flex:1}
+  .toolbar .sort{color:var(--muted); font-size:12px; display:flex; align-items:center; gap:6px}
+  .result-count{color:var(--muted); font-size:12px; padding:0 4px}
+
+  /* grid */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:18px}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    overflow:hidden; cursor:pointer; transition:transform .18s, box-shadow .18s;
+    display:flex; flex-direction:column;
+  }
+  .card:hover{transform:translateY(-3px); box-shadow:var(--shadow)}
+  .thumb{position:relative; aspect-ratio:4/5; background:var(--soft); overflow:hidden}
+  .thumb img{width:100%; height:100%; object-fit:cover; display:block}
+  .thumb .placeholder{
+    width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+    color:#c2b6a3; font-family:Georgia,"Songti SC",serif; font-size:34px; letter-spacing:2px;
+  }
+  .cat-badge{
+    position:absolute; top:10px; left:10px; padding:3px 9px; border-radius:999px;
+    background:rgba(255,255,255,.92); font-size:11px; color:#5c5347; backdrop-filter:blur(4px);
+  }
+  .status-dot{
+    position:absolute; top:10px; right:10px; padding:3px 9px; border-radius:999px;
+    font-size:11px; background:rgba(34,29,24,.78); color:#fff;
+  }
+  .status-dot.retired{background:rgba(120,113,104,.8)}
+  .status-dot.pending{background:rgba(185,84,42,.88)}
+  .worn-btn{
+    position:absolute; left:10px; right:10px; bottom:10px; padding:7px 0;
+    border-radius:9px; border:none; background:rgba(255,255,255,.94);
+    font-size:12px; color:var(--ink); opacity:0; transform:translateY(6px);
+    transition:.18s; backdrop-filter:blur(4px);
+  }
+  .card:hover .worn-btn{opacity:1; transform:none}
+  .worn-btn:hover{background:#fff; color:var(--accent)}
+  .card-body{padding:12px 14px 14px; display:flex; flex-direction:column; gap:6px; flex:1}
+  .card-body h3{font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .meta{color:var(--muted); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .tags{display:flex; gap:4px; flex-wrap:wrap; min-height:20px}
+  .tag{
+    font-size:11px; padding:1px 7px; border-radius:6px;
+    background:var(--soft); color:#6d6457;
+  }
+  .tag.season{background:#eef2ea; color:#54624c}
+  .tag.scene{background:var(--accent-soft); color:#9a4a28}
+  .card-foot{
+    margin-top:auto; padding-top:8px; display:flex; justify-content:space-between; align-items:center;
+    border-top:1px dashed var(--line); font-size:12px; color:var(--muted);
+  }
+  .stars{color:var(--gold); letter-spacing:1px; font-size:12px}
+  .stars .off{color:#ded5c6}
+
+  .empty{
+    text-align:center; padding:70px 20px; color:var(--muted);
+    border:1.5px dashed var(--line); border-radius:20px; background:rgba(255,255,255,.5);
+  }
+  .empty .big{font-family:Georgia,"Songti SC",serif; font-size:28px; color:#a99c88; margin-bottom:8px}
+
+  /* modal */
+  .modal{
+    position:fixed; inset:0; z-index:50; background:rgba(30,24,18,.42);
+    display:flex; justify-content:center; align-items:flex-start; padding:32px 16px;
+    overflow-y:auto; backdrop-filter:blur(2px);
+  }
+  .modal[hidden]{display:none}
+  .sheet{
+    width:100%; max-width:720px; background:var(--bg); border-radius:20px;
+    box-shadow:0 24px 70px rgba(20,15,8,.3); display:flex; flex-direction:column;
+    max-height:calc(100vh - 64px); overflow:hidden;
+  }
+  .sheet.narrow{max-width:500px}
+  .sheet-head{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:16px 22px; background:var(--panel); border-bottom:1px solid var(--line);
+  }
+  .sheet-head h2{font-family:Georgia,"Songti SC",serif; font-size:19px; font-weight:600}
+  .icon-btn{
+    border:none; background:transparent; width:32px; height:32px; border-radius:8px;
+    color:var(--muted); font-size:16px; display:grid; place-items:center;
+  }
+  .icon-btn:hover{background:var(--soft); color:var(--ink)}
+  .sheet-body{padding:20px 22px; overflow-y:auto; display:flex; flex-direction:column; gap:20px}
+  .sheet-foot{
+    padding:14px 22px; border-top:1px solid var(--line); background:var(--panel);
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .sheet-foot .right{display:flex; gap:8px; margin-left:auto}
+
+  .group{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .group > h3{
+    font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted);
+    margin-bottom:14px; font-weight:600;
+  }
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px 14px}
+  .field{display:flex; flex-direction:column; gap:5px; min-width:0}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:12px; color:var(--muted)}
+  .field input, .field select, .field textarea{
+    width:100%; padding:9px 11px; border-radius:9px; border:1px solid var(--line);
+    background:#fdfbf7; outline:none; transition:border-color .15s;
+  }
+  .field select{
+    appearance:none; -webkit-appearance:none; padding-right:30px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23867d70' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 11px center;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--accent); background:#fff}
+  .field textarea{resize:vertical; min-height:70px}
+
+  /* chips */
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    padding:6px 13px; border-radius:999px; border:1px solid var(--line);
+    background:#fdfbf7; font-size:13px; color:#5f5648;
+  }
+  .chip.active{background:var(--ink); border-color:var(--ink); color:#fff}
+
+  /* stars input */
+  .star-input{display:flex; gap:4px; align-items:center}
+  .star-input button{
+    border:none; background:transparent; font-size:22px; line-height:1;
+    color:#ded5c6; padding:0 1px; transition:.12s;
+  }
+  .star-input button.on{color:var(--gold)}
+  .star-input button:hover{transform:scale(1.15)}
+  .star-input .clear-star{font-size:11px; color:var(--muted); margin-left:8px; border:1px solid var(--line); border-radius:6px; padding:2px 7px; background:var(--panel)}
+
+  /* images */
+  .img-list{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px}
+  .img-item{position:relative; width:88px; height:110px; border-radius:10px; overflow:hidden; border:1px solid var(--line); background:var(--soft)}
+  .img-item img{width:100%; height:100%; object-fit:cover; display:block}
+  .img-item .cover-flag{
+    position:absolute; left:0; right:0; bottom:0; text-align:center; font-size:10px;
+    padding:2px 0; background:rgba(34,29,24,.75); color:#fff;
+  }
+  .img-item .set-cover{
+    position:absolute; left:4px; top:4px; border:none; border-radius:6px; font-size:10px;
+    padding:2px 6px; background:rgba(255,255,255,.9); color:var(--ink); display:none;
+  }
+  .img-item:hover .set-cover{display:block}
+  .img-item .rm-img{
+    position:absolute; right:4px; top:4px; border:none; width:20px; height:20px; border-radius:50%;
+    background:rgba(34,29,24,.72); color:#fff; font-size:11px; line-height:1; display:grid; place-items:center;
+  }
+  .dropzone{
+    border:1.5px dashed #d3c8b6; border-radius:12px; padding:16px; text-align:center;
+    color:var(--muted); font-size:13px; cursor:pointer; transition:.15s; background:#fdfbf7;
+  }
+  .dropzone:hover, .dropzone.drag{border-color:var(--accent); color:var(--accent); background:var(--accent-soft)}
+
+  /* settings */
+  .sync-log{
+    margin-top:10px; font-size:12px; color:var(--muted); background:var(--soft);
+    border-radius:8px; padding:8px 10px; min-height:34px; word-break:break-all;
+  }
+  .sync-log.ok{color:#3d6b45; background:#eef4ee}
+  .sync-log.err{color:var(--danger); background:#fdf1f0}
+  .hint{font-size:12px; color:var(--muted); line-height:1.6}
+  .hint code{background:var(--soft); padding:1px 5px; border-radius:4px; font-size:11px}
+  .sep{height:1px; background:var(--line); margin:4px 0}
+
+  /* toast */
+  #toast{
+    position:fixed; left:50%; bottom:32px; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:#fff; padding:10px 20px; border-radius:999px;
+    font-size:13px; opacity:0; pointer-events:none; transition:.25s; z-index:99;
+    box-shadow:0 8px 24px rgba(0,0,0,.25);
+  }
+  #toast.show{opacity:1; transform:translateX(-50%)}
+  #toast.err{background:var(--danger)}
+
+  @media (hover:none){
+    .worn-btn{opacity:1; transform:none}
+  }
+  @media (max-width:640px){
+    .top-inner{padding:12px 14px; gap:10px}
+    main{padding:16px 14px}
+    .search{flex:1 1 140px}
+    .search input{width:100%}
+    .grid{grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px}
+    .card-body{padding:10px 11px 12px}
+    .form-grid{grid-template-columns:1fr}
+    .brand span{display:none}
+    .modal{padding:12px 8px}
+    .sheet{max-height:calc(100vh - 24px)}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <h1>衣橱</h1><span>Wardrobe</span>
+    </div>
+    <div class="search">
+      <input id="searchInput" type="search" placeholder="搜索名称、品牌、颜色、店铺…">
+    </div>
+    <button class="btn accent" id="btnAdd">＋ 添加单品</button>
+    <button class="btn" id="btnData">数据 · 同步</button>
+  </div>
+</header>
+
+<main>
+  <section class="stats" id="statsRow"></section>
+
+  <section class="toolbar">
+    <select id="fCategory"><option value="">全部类别</option></select>
+    <select id="fSeason"><option value="">全部季节</option></select>
+    <select id="fScene"><option value="">全部场景</option></select>
+    <select id="fStatus"><option value="">全部状态</option></select>
+    <button class="btn small hidden" id="btnClearFilters">清除筛选</button>
+    <span class="spacer"></span>
+    <span class="result-count" id="resultCount"></span>
+    <label class="sort">排序
+      <select id="sortBy">
+        <option value="new">最近添加</option>
+        <option value="rating">喜好程度</option>
+        <option value="worn">穿着次数</option>
+        <option value="price">价格</option>
+      </select>
+    </label>
+  </section>
+
+  <section id="grid" class="grid"></section>
+  <section id="emptyState" class="empty hidden">
+    <div class="big">衣橱还是空的</div>
+    <p>点右上角「添加单品」，上传截图、填上参数，开始攒你的衣橱。</p>
+  </section>
+</main>
+
+<!-- ======== 编辑/添加 ======== -->
+<div class="modal" id="editorModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <header class="sheet-head">
+      <h2 id="editorTitle">添加单品</h2>
+      <button class="icon-btn" data-close="editorModal">✕</button>
+    </header>
+    <div class="sheet-body">
+      <section class="group">
+        <h3>图片</h3>
+        <div class="img-list" id="imgList"></div>
+        <div class="dropzone" id="dropzone">
+          点击上传 / 拖拽到此 / 直接 Ctrl+V 粘贴截图（支持多张）
+          <input type="file" id="fileInput" accept="image/*" multiple hidden>
+        </div>
+      </section>
+
+      <section class="group">
+        <h3>基本信息</h3>
+        <div class="form-grid">
+          <div class="field full">
+            <label>名称 *</label>
+            <input id="fName" type="text" placeholder="如：米白色针织开衫">
+          </div>
+          <div class="field">
+            <label>类别</label>
+            <select id="fCat"></select>
+          </div>
+          <div class="field">
+            <label>颜色</label>
+            <input id="fColor" type="text" placeholder="如：米白 / 雾霾蓝">
+          </div>
+          <div class="field">
+            <label>品牌</label>
+            <input id="fBrand" type="text">
+          </div>
+          <div class="field">
+            <label>状态</label>
+            <select id="fStatusSel"></select>
+          </div>
+        </div>
+      </section>
+
+      <section class="group">
+        <h3>购买信息</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>价格（元）</label>
+            <input id="fPrice" type="number" min="0" step="0.01" placeholder="¥">
+          </div>
+          <div class="field">
+            <label>购买日期</label>
+            <input id="fBuyDate" type="date">
+          </div>
+          <div class="field">
+            <label>购买店铺</label>
+            <input id="fShop" type="text" placeholder="如：某宝 / 优衣库线下">
+          </div>
+          <div class="field">
+            <label>链接</label>
+            <input id="fLink" type="url" placeholder="https://...">
+          </div>
+        </div>
+      </section>
+
+      <section class="group">
+        <h3>尺码与参数</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>标注尺码</label>
+            <input id="fSize" type="text" placeholder="如：M / 165/88A / 38">
+          </div>
+          <div class="field">
+            <label>版型</label>
+            <select id="fFit"></select>
+          </div>
+          <div class="field">
+            <label>材质</label>
+            <input id="fMaterial" type="text" placeholder="如：100% 棉">
+          </div>
+          <div class="field">
+            <label>厚薄</label>
+            <select id="fThick"></select>
+          </div>
+          <div class="field full">
+            <label>适用季节</label>
+            <div class="chips" id="chipsSeason"></div>
+          </div>
+          <div class="field full">
+            <label>使用场景</label>
+            <div class="chips" id="chipsScene"></div>
+          </div>
+          <div class="field full">
+            <label>洗护说明</label>
+            <input id="fCare" type="text" placeholder="如：冷水手洗，不可烘干">
+          </div>
+        </div>
+      </section>
+
+      <section class="group">
+        <h3>使用情况</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>喜好程度</label>
+            <div class="star-input" id="starInput"></div>
+          </div>
+          <div class="field">
+            <label>穿着次数</label>
+            <input id="fWearCount" type="number" min="0" step="1" value="0">
+          </div>
+          <div class="field">
+            <label>上次穿着</label>
+            <input id="fLastWorn" type="date">
+          </div>
+          <div class="field full">
+            <label>备注</label>
+            <textarea id="fNote" placeholder="搭配想法、购买原因、瑕疵提醒…"></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer class="sheet-foot">
+      <button class="btn danger hidden" id="btnDelete">删除这件</button>
+      <div class="right">
+        <button class="btn" data-close="editorModal">取消</button>
+        <button class="btn primary" id="btnSave">保存</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ======== 数据 & 同步 ======== -->
+<div class="modal" id="dataModal" hidden>
+  <div class="sheet narrow" role="dialog" aria-modal="true">
+    <header class="sheet-head">
+      <h2>数据 · 同步</h2>
+      <button class="icon-btn" data-close="dataModal">✕</button>
+    </header>
+    <div class="sheet-body">
+      <section class="group">
+        <h3>本地文件</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <button class="btn" id="btnExport">导出 JSON</button>
+          <button class="btn" id="btnImport">导入 JSON</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+        <p class="hint" style="margin-top:10px">导出文件包含全部文字信息和图片（base64），换电脑时导入即可。导入时可选择覆盖或合并。</p>
+      </section>
+
+      <section class="group">
+        <h3>GitHub 同步</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>仓库所有者 / 组织</label>
+            <input id="ghOwner" type="text" placeholder="your-name">
+          </div>
+          <div class="field">
+            <label>仓库名（建议私有）</label>
+            <input id="ghRepo" type="text" placeholder="wardrobe-data">
+          </div>
+          <div class="field">
+            <label>分支</label>
+            <input id="ghBranch" type="text" value="main">
+          </div>
+          <div class="field">
+            <label>数据文件路径</label>
+            <input id="ghPath" type="text" value="wardrobe.json">
+          </div>
+          <div class="field full">
+            <label>Fine-grained PAT（仅授权该仓库 Contents 读写）</label>
+            <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off">
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px">
+          <button class="btn" id="btnSaveCfg">保存配置</button>
+          <button class="btn accent" id="btnPull">↓ 从 GitHub 拉取</button>
+          <button class="btn" id="btnPush">↑ 推送到 GitHub</button>
+        </div>
+        <div class="sync-log" id="syncLog">未同步。仓库需先有一次提交（例如初始化一个 README）。</div>
+        <p class="hint" style="margin-top:10px">Token 仅保存在本机浏览器 localStorage 中。拉取会覆盖本地数据，推送会覆盖远端数据文件，操作前都会二次确认。</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* ================= 常量 ================= */
+const CATEGORIES = ["上装", "下装", "裙装", "外套", "鞋履", "包袋", "配饰", "其他"];
+const SEASONS = ["春", "夏", "秋", "冬"];
+const SCENES = ["通勤", "约会", "运动", "旅行", "居家", "正式", "休闲"];
+const STATUSES = ["在穿", "闲置", "待处理"];
+const FITS = ["", "修身", "合身", "宽松", "廓形"];
+const THICKS = ["", "薄", "适中", "厚"];
+
+const DB_NAME = "wardrobe_db";
+const STORE = "items";
+const LS_FALLBACK = "wardrobe_items_fallback";
+const LS_GH = "wardrobe_gh_cfg";
+const GH_DEFAULTS = { owner: "Lunxingyu", repo: "wardrobe-data", branch: "main", path: "wardrobe.json" };
+
+/* ================= 工具 ================= */
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function uid() {
+  return "w_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+}
+function todayStr() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+let toastTimer = null;
+function toast(msg, isErr) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.className = "show" + (isErr ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ""; }, 2400);
+}
+function b64utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  }
+  return btoa(bin);
+}
+
+/* ================= 存储层（IndexedDB，失败则降级 localStorage） ================= */
+let dbPromise = null;
+let storageMode = "idb";
+
+function openDB() {
+  if (!dbPromise) {
+    dbPromise = new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) { reject(new Error("no idb")); return; }
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "id" });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("idb open failed"));
+    });
+  }
+  return dbPromise;
+}
+
+async function idbAll() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const r = db.transaction(STORE, "readonly").objectStore(STORE).getAll();
+    r.onsuccess = () => resolve(r.result || []);
+    r.onerror = () => reject(r.error);
+  });
+}
+async function idbPut(item) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readwrite");
+    tx.objectStore(STORE).put(item);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbDel(id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readwrite");
+    tx.objectStore(STORE).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbClear() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readwrite");
+    tx.objectStore(STORE).clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function loadAll() {
+  try {
+    storageMode = "idb";
+    return await idbAll();
+  } catch (e) {
+    console.warn("IndexedDB 不可用，降级 localStorage：", e);
+    storageMode = "ls";
+    try { return JSON.parse(localStorage.getItem(LS_FALLBACK) || "[]"); } catch (_) { return []; }
+  }
+}
+function saveLsFallback() {
+  try { localStorage.setItem(LS_FALLBACK, JSON.stringify(state.items)); }
+  catch (e) { toast("本地存储空间不足，图片过多？请导出 JSON 备份", true); }
+}
+async function persistItem(item) {
+  if (storageMode === "idb") await idbPut(item);
+  else saveLsFallback();
+}
+async function removeItem(id) {
+  if (storageMode === "idb") await idbDel(id);
+  else saveLsFallback();
+}
+async function replaceAllStorage(items) {
+  if (storageMode === "idb") {
+    await idbClear();
+    for (const it of items) await idbPut(it);
+  } else {
+    saveLsFallback();
+  }
+}
+
+/* ================= 状态 ================= */
+const state = {
+  items: [],
+  editingId: null,
+  formImages: [],
+  coverIndex: 0,
+  formSeasons: new Set(),
+  formScenes: new Set(),
+  formRating: 0,
+};
+
+/* ================= 图片处理 ================= */
+function compressImage(file, maxDim = 1000, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith("image/")) { reject(new Error("不是图片文件")); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.naturalWidth, h = img.naturalHeight;
+        if (!w || !h) { reject(new Error("图片尺寸异常")); return; }
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => reject(new Error("图片解析失败"));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error("读取图片失败"));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function addImageFiles(files) {
+  const list = Array.from(files || []).filter((f) => f.type.startsWith("image/"));
+  if (!list.length) return;
+  let ok = 0;
+  for (const f of list) {
+    try {
+      const dataUrl = await compressImage(f);
+      state.formImages.push(dataUrl);
+      ok++;
+    } catch (e) {
+      console.warn(e);
+    }
+  }
+  if (ok) { renderFormImages(); toast(`已添加 ${ok} 张图片`); }
+  else toast("图片处理失败", true);
+}
+
+/* ================= 渲染：图片编辑区 ================= */
+function renderFormImages() {
+  const box = $("#imgList");
+  if (!state.formImages.length) { box.innerHTML = ""; return; }
+  box.innerHTML = state.formImages.map((src, i) => `
+    <div class="img-item">
+      <img src="${src}" alt="图片 ${i + 1}">
+      ${i === state.coverIndex
+        ? '<span class="cover-flag">主图</span>'
+        : `<button type="button" class="set-cover" data-cover="${i}">设为主图</button>`}
+      <button type="button" class="rm-img" data-rm="${i}" title="移除">✕</button>
+    </div>
+  `).join("");
+}
+
+/* ================= 渲染：主界面 ================= */
+function starsHtml(n) {
+  let out = "";
+  for (let i = 1; i <= 5; i++) out += i <= n ? "★" : '<span class="off">★</span>';
+  return `<span class="stars">${out}</span>`;
+}
+
+function getFilteredItems() {
+  const kw = $("#searchInput").value.trim().toLowerCase();
+  const cat = $("#fCategory").value;
+  const season = $("#fSeason").value;
+  const scene = $("#fScene").value;
+  const status = $("#fStatus").value;
+  const sort = $("#sortBy").value;
+
+  let list = state.items.filter((it) => {
+    if (cat && it.category !== cat) return false;
+    if (season && !(it.seasons || []).includes(season)) return false;
+    if (scene && !(it.scenes || []).includes(scene)) return false;
+    if (status && it.status !== status) return false;
+    if (kw) {
+      const hay = [it.name, it.brand, it.color, it.shop, it.material, it.note, it.size]
+        .filter(Boolean).join(" ").toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (sort === "rating") return (b.rating || 0) - (a.rating || 0);
+    if (sort === "worn") return (b.wearCount || 0) - (a.wearCount || 0);
+    if (sort === "price") return (b.price || 0) - (a.price || 0);
+    return (b.createdAt || 0) - (a.createdAt || 0);
+  });
+  return list;
+}
+
+function renderStats() {
+  const items = state.items;
+  const total = items.length;
+  const active = items.filter((i) => i.status === "在穿").length;
+  const idle = items.filter((i) => i.status !== "在穿").length;
+  const rated = items.filter((i) => i.rating > 0);
+  const avg = rated.length ? (rated.reduce((s, i) => s + i.rating, 0) / rated.length).toFixed(1) : "—";
+  const worn = items.reduce((s, i) => s + (i.wearCount || 0), 0);
+  $("#statsRow").innerHTML = `
+    <div class="stat"><b>${total}</b><span>单品总数</span></div>
+    <div class="stat"><b>${active}</b><span>在穿</span></div>
+    <div class="stat"><b>${idle}</b><span>闲置 / 待处理</span></div>
+    <div class="stat"><b>${avg}</b><span>平均喜好度</span></div>
+    <div class="stat"><b>${worn}</b><span>累计穿着次数</span></div>
+  `;
+}
+
+function renderGrid() {
+  const list = getFilteredItems();
+  const grid = $("#grid");
+  const empty = $("#emptyState");
+  const hasAny = state.items.length > 0;
+
+  $("#resultCount").textContent = hasAny ? `共 ${list.length} 件` : "";
+  const filtersOn = ["#fCategory", "#fSeason", "#fScene", "#fStatus"].some((s) => $(s).value)
+    || $("#searchInput").value.trim() !== "";
+  $("#btnClearFilters").classList.toggle("hidden", !filtersOn);
+
+  if (!hasAny) {
+    grid.innerHTML = "";
+    empty.classList.remove("hidden");
+    empty.querySelector(".big").textContent = "衣橱还是空的";
+    empty.querySelector("p").textContent = "点右上角「添加单品」，上传截图、填上参数，开始攒你的衣橱。";
+    return;
+  }
+  if (!list.length) {
+    grid.innerHTML = "";
+    empty.classList.remove("hidden");
+    empty.querySelector(".big").textContent = "没有符合条件的单品";
+    empty.querySelector("p").textContent = "换个筛选条件，或清除筛选再看看。";
+    return;
+  }
+  empty.classList.add("hidden");
+
+  grid.innerHTML = list.map((it) => {
+    const cover = (it.images && it.images[it.coverIndex || 0]) || (it.images && it.images[0]) || "";
+    const tags = [
+      ...(it.seasons || []).map((s) => `<span class="tag season">${esc(s)}</span>`),
+      ...(it.scenes || []).map((s) => `<span class="tag scene">${esc(s)}</span>`),
+    ].join("");
+    const meta = [it.brand, it.color, it.size].filter(Boolean).map(esc).join(" · ");
+    const statusCls = it.status === "闲置" ? "retired" : it.status === "待处理" ? "pending" : "";
+    return `
+      <article class="card" data-id="${esc(it.id)}">
+        <div class="thumb">
+          ${cover ? `<img src="${cover}" alt="${esc(it.name)}" loading="lazy">` : '<div class="placeholder">衣</div>'}
+          <span class="cat-badge">${esc(it.category || "其他")}</span>
+          ${it.status ? `<span class="status-dot ${statusCls}">${esc(it.status)}</span>` : ""}
+          <button type="button" class="worn-btn" data-worn="${esc(it.id)}">今天穿了 +1</button>
+        </div>
+        <div class="card-body">
+          <h3>${esc(it.name || "未命名")}</h3>
+          ${meta ? `<p class="meta">${meta}</p>` : ""}
+          <div class="tags">${tags}</div>
+          <div class="card-foot">
+            ${starsHtml(it.rating || 0)}
+            <span>${it.wearCount ? `穿了 ${it.wearCount} 次` : "还没穿过"}</span>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderAll() {
+  renderStats();
+  renderGrid();
+}
+
+/* ================= 表单 ================= */
+function fillSelect(sel, options, { placeholder, includeEmpty } = {}) {
+  let html = "";
+  if (placeholder !== undefined) html += `<option value="">${esc(placeholder)}</option>`;
+  options.forEach((o) => {
+    if (includeEmpty && o === "") return;
+    html += `<option value="${esc(o)}">${esc(o || "未选择")}</option>`;
+  });
+  sel.innerHTML = html;
+}
+
+function initSelects() {
+  fillSelect($("#fCategory"), CATEGORIES, { placeholder: "全部类别" });
+  fillSelect($("#fSeason"), SEASONS, { placeholder: "全部季节" });
+  fillSelect($("#fScene"), SCENES, { placeholder: "全部场景" });
+  fillSelect($("#fStatus"), STATUSES, { placeholder: "全部状态" });
+
+  fillSelect($("#fCat"), CATEGORIES);
+  fillSelect($("#fStatusSel"), STATUSES);
+  fillSelect($("#fFit"), FITS, { placeholder: "未选择" });
+  fillSelect($("#fThick"), THICKS, { placeholder: "未选择" });
+
+  $("#chipsSeason").innerHTML = SEASONS.map((s) => `<button type="button" class="chip" data-season="${esc(s)}">${esc(s)}</button>`).join("");
+  $("#chipsScene").innerHTML = SCENES.map((s) => `<button type="button" class="chip" data-scene="${esc(s)}">${esc(s)}</button>`).join("");
+  $("#starInput").innerHTML = [1, 2, 3, 4, 5].map((n) => `<button type="button" data-star="${n}">★</button>`).join("")
+    + '<button type="button" class="clear-star" data-star="0">清零</button>';
+}
+
+function refreshChips() {
+  $$("#chipsSeason .chip").forEach((b) => b.classList.toggle("active", state.formSeasons.has(b.dataset.season)));
+  $$("#chipsScene .chip").forEach((b) => b.classList.toggle("active", state.formScenes.has(b.dataset.scene)));
+  $$("#starInput [data-star]").forEach((b) => {
+    const v = Number(b.dataset.star);
+    if (b.classList.contains("clear-star")) return;
+    b.classList.toggle("on", v <= state.formRating);
+  });
+}
+
+function openEditor(item) {
+  state.editingId = item ? item.id : null;
+  state.formImages = item && item.images ? [...item.images] : [];
+  state.coverIndex = item && item.coverIndex ? item.coverIndex : 0;
+  if (state.coverIndex >= state.formImages.length) state.coverIndex = 0;
+  state.formSeasons = new Set(item && item.seasons ? item.seasons : []);
+  state.formScenes = new Set(item && item.scenes ? item.scenes : []);
+  state.formRating = item && item.rating ? item.rating : 0;
+
+  $("#editorTitle").textContent = item ? "编辑单品" : "添加单品";
+  $("#btnDelete").classList.toggle("hidden", !item);
+
+  $("#fName").value = item ? item.name || "" : "";
+  $("#fCat").value = item ? item.category || CATEGORIES[0] : CATEGORIES[0];
+  $("#fColor").value = item ? item.color || "" : "";
+  $("#fBrand").value = item ? item.brand || "" : "";
+  $("#fStatusSel").value = item ? item.status || "在穿" : "在穿";
+  $("#fPrice").value = item && item.price != null ? item.price : "";
+  $("#fBuyDate").value = item ? item.buyDate || "" : "";
+  $("#fShop").value = item ? item.shop || "" : "";
+  $("#fLink").value = item ? item.link || "" : "";
+  $("#fSize").value = item ? item.size || "" : "";
+  $("#fFit").value = item ? item.fit || "" : "";
+  $("#fMaterial").value = item ? item.material || "" : "";
+  $("#fThick").value = item ? item.thickness || "" : "";
+  $("#fCare").value = item ? item.care || "" : "";
+  $("#fWearCount").value = item && item.wearCount != null ? item.wearCount : 0;
+  $("#fLastWorn").value = item ? item.lastWorn || "" : "";
+  $("#fNote").value = item ? item.note || "" : "";
+
+  renderFormImages();
+  refreshChips();
+  $("#editorModal").hidden = false;
+  document.body.style.overflow = "hidden";
+  setTimeout(() => $("#fName").focus(), 50);
+}
+
+function closeModal(id) {
+  $("#" + id).hidden = true;
+  if ($$(".modal:not([hidden])").length === 0) document.body.style.overflow = "";
+}
+
+async function saveEditor() {
+  const name = $("#fName").value.trim();
+  if (!name) { toast("请填写名称", true); $("#fName").focus(); return; }
+
+  const priceRaw = $("#fPrice").value.trim();
+  const wearRaw = $("#fWearCount").value.trim();
+  const price = priceRaw === "" ? null : Number(priceRaw);
+  const wearCount = wearRaw === "" ? 0 : Math.max(0, parseInt(wearRaw, 10) || 0);
+
+  const old = state.editingId ? state.items.find((i) => i.id === state.editingId) : null;
+  const now = Date.now();
+  const item = {
+    id: old ? old.id : uid(),
+    name,
+    category: $("#fCat").value || "其他",
+    color: $("#fColor").value.trim(),
+    brand: $("#fBrand").value.trim(),
+    status: $("#fStatusSel").value || "在穿",
+    price: Number.isFinite(price) && price !== null ? price : null,
+    buyDate: $("#fBuyDate").value || "",
+    shop: $("#fShop").value.trim(),
+    link: $("#fLink").value.trim(),
+    size: $("#fSize").value.trim(),
+    fit: $("#fFit").value,
+    material: $("#fMaterial").value.trim(),
+    thickness: $("#fThick").value,
+    seasons: Array.from(state.formSeasons),
+    scenes: Array.from(state.formScenes),
+    care: $("#fCare").value.trim(),
+    rating: state.formRating,
+    wearCount,
+    lastWorn: $("#fLastWorn").value || "",
+    note: $("#fNote").value.trim(),
+    images: state.formImages,
+    coverIndex: state.formImages.length ? Math.min(state.coverIndex, state.formImages.length - 1) : 0,
+    createdAt: old ? old.createdAt : now,
+    updatedAt: now,
+  };
+
+  try {
+    if (old) {
+      const idx = state.items.findIndex((i) => i.id === old.id);
+      state.items[idx] = item;
+    } else {
+      state.items.push(item);
+    }
+    await persistItem(item);
+    closeModal("editorModal");
+    renderAll();
+    toast(old ? "已保存修改" : "已添加到衣橱");
+  } catch (e) {
+    console.error(e);
+    toast("保存失败：" + e.message, true);
+  }
+}
+
+async function deleteEditing() {
+  if (!state.editingId) return;
+  const ok = await confirmDialog("删除单品", "删除后无法恢复，确定要删除这件单品吗？", "删除", true);
+  if (!ok) return;
+  const id = state.editingId;
+  state.items = state.items.filter((i) => i.id !== id);
+  try {
+    await removeItem(id);
+    closeModal("editorModal");
+    renderAll();
+    toast("已删除");
+  } catch (e) {
+    toast("删除失败：" + e.message, true);
+  }
+}
+
+async function markWorn(id) {
+  const it = state.items.find((i) => i.id === id);
+  if (!it) return;
+  it.wearCount = (it.wearCount || 0) + 1;
+  it.lastWorn = todayStr();
+  it.updatedAt = Date.now();
+  try {
+    await persistItem(it);
+    renderAll();
+    toast(`「${it.name}」穿着次数 +1`);
+  } catch (e) {
+    toast("保存失败：" + e.message, true);
+  }
+}
+
+/* ================= 通用确认弹窗 ================= */
+function confirmDialog(title, message, okText = "确定", danger = false) {
+  return new Promise((resolve) => {
+    const wrap = document.createElement("div");
+    wrap.className = "modal";
+    wrap.innerHTML = `
+      <div class="sheet narrow" style="margin-top:12vh">
+        <header class="sheet-head"><h2>${esc(title)}</h2></header>
+        <div class="sheet-body"><p style="font-size:14px;line-height:1.7">${esc(message)}</p></div>
+        <footer class="sheet-foot">
+          <div class="right">
+            <button class="btn" data-act="cancel">取消</button>
+            <button class="btn ${danger ? "danger" : "primary"}" data-act="ok">${esc(okText)}</button>
+          </div>
+        </footer>
+      </div>`;
+    document.body.appendChild(wrap);
+    const done = (v) => { wrap.remove(); resolve(v); };
+    wrap.addEventListener("click", (e) => {
+      if (e.target === wrap) done(false);
+      const act = e.target.closest("[data-act]");
+      if (!act) return;
+      done(act.dataset.act === "ok");
+    });
+  });
+}
+
+/* ================= 导入导出 ================= */
+function buildPayload() {
+  return {
+    app: "wardrobe",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    items: state.items,
+  };
+}
+
+function normalizeItem(raw) {
+  if (!raw || typeof raw !== "object" || !raw.name) return null;
+  return {
+    id: raw.id || uid(),
+    name: String(raw.name),
+    category: CATEGORIES.includes(raw.category) ? raw.category : "其他",
+    color: raw.color || "",
+    brand: raw.brand || "",
+    status: STATUSES.includes(raw.status) ? raw.status : "在穿",
+    price: typeof raw.price === "number" ? raw.price : null,
+    buyDate: raw.buyDate || "",
+    shop: raw.shop || "",
+    link: raw.link || "",
+    size: raw.size || "",
+    fit: raw.fit || "",
+    material: raw.material || "",
+    thickness: raw.thickness || "",
+    seasons: Array.isArray(raw.seasons) ? raw.seasons.filter((s) => SEASONS.includes(s)) : [],
+    scenes: Array.isArray(raw.scenes) ? raw.scenes.filter((s) => SCENES.includes(s)) : [],
+    care: raw.care || "",
+    rating: Number.isFinite(raw.rating) ? Math.min(5, Math.max(0, Math.round(raw.rating))) : 0,
+    wearCount: Number.isFinite(raw.wearCount) ? raw.wearCount : 0,
+    lastWorn: raw.lastWorn || "",
+    note: raw.note || "",
+    images: Array.isArray(raw.images) ? raw.images.filter((s) => typeof s === "string") : [],
+    coverIndex: Number.isFinite(raw.coverIndex) ? raw.coverIndex : 0,
+    createdAt: raw.createdAt || Date.now(),
+    updatedAt: raw.updatedAt || Date.now(),
+  };
+}
+
+function parsePayload(text) {
+  let data;
+  try { data = JSON.parse(text); } catch (e) { throw new Error("文件不是合法的 JSON"); }
+  const arr = Array.isArray(data) ? data : data && data.items;
+  if (!Array.isArray(arr)) throw new Error("JSON 里没有 items 数组");
+  const items = arr.map(normalizeItem).filter(Boolean);
+  if (!items.length) throw new Error("没有可导入的有效单品");
+  return items;
+}
+
+function exportJSON() {
+  if (!state.items.length) { toast("衣橱是空的，没有可导出的数据", true); return; }
+  const payload = JSON.stringify(buildPayload(), null, 1);
+  const blob = new Blob([payload], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `wardrobe-${todayStr()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  toast(`已导出 ${state.items.length} 件单品`);
+}
+
+/* ---- 三按钮导入弹窗 ---- */
+function askImportMode(count, total, newCount) {
+  return new Promise((resolve) => {
+    const wrap = document.createElement("div");
+    wrap.className = "modal";
+    wrap.innerHTML = `
+      <div class="sheet narrow" style="margin-top:12vh">
+        <header class="sheet-head"><h2>导入 JSON</h2></header>
+        <div class="sheet-body">
+          <p style="font-size:14px;line-height:1.7">文件中有 <b>${count}</b> 件单品。<br>
+          当前衣橱有 <b>${total}</b> 件，其中新增约 <b>${newCount}</b> 件。</p>
+        </div>
+        <footer class="sheet-foot">
+          <div class="right" style="flex-wrap:wrap">
+            <button class="btn" data-act="cancel">取消</button>
+            <button class="btn" data-act="merge">合并导入</button>
+            <button class="btn danger" data-act="overwrite">覆盖导入</button>
+          </div>
+        </footer>
+      </div>`;
+    document.body.appendChild(wrap);
+    const done = (v) => { wrap.remove(); resolve(v); };
+    wrap.addEventListener("click", (e) => {
+      if (e.target === wrap) return done("cancel");
+      const act = e.target.closest("[data-act]");
+      if (act) done(act.dataset.act);
+    });
+  });
+}
+
+async function importJSONTextV2(text) {
+  let incoming;
+  try { incoming = parsePayload(text); } catch (e) { toast(e.message, true); return; }
+  const existingIds = new Set(state.items.map((i) => i.id));
+  const newCount = incoming.filter((i) => !existingIds.has(i.id)).length;
+  const mode = await askImportMode(incoming.length, state.items.length, newCount);
+  if (mode === "cancel") return;
+
+  let result;
+  if (mode === "overwrite") {
+    result = incoming;
+  } else {
+    const map = new Map(state.items.map((i) => [i.id, i]));
+    incoming.forEach((i) => map.set(i.id, i));
+    result = Array.from(map.values());
+  }
+
+  try {
+    state.items = result;
+    await replaceAllStorage(result);
+    renderAll();
+    toast(mode === "overwrite" ? `已覆盖导入 ${incoming.length} 件` : `已合并，共 ${result.length} 件`);
+  } catch (e) {
+    toast("导入失败：" + e.message, true);
+  }
+}
+
+/* ================= GitHub 同步 ================= */
+function ghLoadCfg() {
+  try { return JSON.parse(localStorage.getItem(LS_GH) || "{}"); } catch (_) { return {}; }
+}
+function ghSaveCfg(cfg) {
+  localStorage.setItem(LS_GH, JSON.stringify(cfg));
+}
+function ghCfgFromForm() {
+  return {
+    owner: $("#ghOwner").value.trim() || GH_DEFAULTS.owner,
+    repo: $("#ghRepo").value.trim() || GH_DEFAULTS.repo,
+    branch: $("#ghBranch").value.trim() || GH_DEFAULTS.branch,
+    path: ($("#ghPath").value.trim() || GH_DEFAULTS.path).replace(/^\/+/, ""),
+    token: $("#ghToken").value.trim(),
+  };
+}
+function ghValidate(cfg) {
+  if (!cfg.owner || !cfg.repo) throw new Error("请填写仓库所有者和仓库名");
+  if (!cfg.token) throw new Error("请填写 GitHub Token");
+}
+function setSyncLog(msg, cls) {
+  const el = $("#syncLog");
+  el.textContent = msg;
+  el.className = "sync-log" + (cls ? " " + cls : "");
+}
+
+async function ghApi(cfg, apiPath, { method = "GET", body, raw = false } = {}) {
+  const headers = {
+    Authorization: `Bearer ${cfg.token}`,
+    Accept: raw ? "application/vnd.github.raw" : "application/vnd.github+json",
+  };
+  if (body) headers["Content-Type"] = "application/json";
+  const res = await fetch("https://api.github.com" + apiPath, {
+    method, headers, body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) {
+    let detail = "";
+    try { detail = (await res.text()).slice(0, 180); } catch (_) {}
+    if (res.status === 401) throw new Error("Token 无效或已过期（401）");
+    if (res.status === 403) throw new Error("没有权限，检查 Token 是否授予该仓库 Contents 读写（403）");
+    if (res.status === 404) throw new Error("仓库或分支不存在，检查所有者 / 仓库名 / 分支（404）");
+    throw new Error(`GitHub 请求失败（${res.status}）：${detail}`);
+  }
+  return raw ? res : res.json();
+}
+
+async function ghPull() {
+  const cfg = ghCfgFromForm();
+  try {
+    ghValidate(cfg);
+    setSyncLog("正在拉取…");
+    const { owner, repo, branch, path } = cfg;
+    const ref = await ghApi(cfg, `/repos/${owner}/${repo}/git/ref/heads/${branch}`);
+    const commit = await ghApi(cfg, `/repos/${owner}/${repo}/git/commits/${ref.object.sha}`);
+    const tree = await ghApi(cfg, `/repos/${owner}/${repo}/git/trees/${commit.tree.sha}?recursive=1`);
+    const file = (tree.tree || []).find((t) => t.path === path);
+    if (!file) throw new Error(`仓库 ${branch} 分支里没有找到 ${path}，请先做一次推送`);
+
+    const res = await ghApi(cfg, `/repos/${owner}/${repo}/git/blobs/${file.sha}`, { raw: true });
+    const text = await res.text();
+    const incoming = parsePayload(text);
+
+    if (state.items.length) {
+      const ok = await confirmDialog(
+        "从 GitHub 拉取",
+        `远端有 ${incoming.length} 件单品，将覆盖本地现有的 ${state.items.length} 件。确定吗？`,
+        "覆盖本地", true
+      );
+      if (!ok) { setSyncLog("已取消拉取"); return; }
+    }
+    state.items = incoming;
+    await replaceAllStorage(incoming);
+    renderAll();
+    ghSaveCfg(cfg);
+    const t = new Date().toLocaleTimeString();
+    setSyncLog(`✔ 拉取成功：${incoming.length} 件（${t}），已覆盖本地数据`, "ok");
+    toast("已从 GitHub 拉取");
+  } catch (e) {
+    console.error(e);
+    setSyncLog("✘ " + e.message, "err");
+    toast("拉取失败：" + e.message, true);
+  }
+}
+
+async function ghPush() {
+  const cfg = ghCfgFromForm();
+  try {
+    ghValidate(cfg);
+    setSyncLog("正在推送…");
+    const { owner, repo, branch, path } = cfg;
+
+    const payload = JSON.stringify(buildPayload(), null, 1);
+    const ok = await confirmDialog(
+      "推送到 GitHub",
+      `将把本地 ${state.items.length} 件单品（约 ${(new Blob([payload]).size / 1048576).toFixed(2)} MB）写入 ${owner}/${repo} 的 ${path}，会覆盖远端该文件。确定吗？`,
+      "推送", true
+    );
+    if (!ok) { setSyncLog("已取消推送"); return; }
+
+    const ref = await ghApi(cfg, `/repos/${owner}/${repo}/git/ref/heads/${branch}`);
+    const parentSha = ref.object.sha;
+    const parentCommit = await ghApi(cfg, `/repos/${owner}/${repo}/git/commits/${parentSha}`);
+
+    const blob = await ghApi(cfg, `/repos/${owner}/${repo}/git/blobs`, {
+      method: "POST",
+      body: { content: b64utf8(payload), encoding: "base64" },
+    });
+    const newTree = await ghApi(cfg, `/repos/${owner}/${repo}/git/trees`, {
+      method: "POST",
+      body: {
+        base_tree: parentCommit.tree.sha,
+        tree: [{ path, mode: "100644", type: "blob", sha: blob.sha }],
+      },
+    });
+    const stamp = new Date().toLocaleString("zh-CN", { hour12: false });
+    const newCommit = await ghApi(cfg, `/repos/${owner}/${repo}/git/commits`, {
+      method: "POST",
+      body: {
+        message: `衣橱数据更新：${state.items.length} 件 (${stamp})`,
+        tree: newTree.sha,
+        parents: [parentSha],
+      },
+    });
+    await ghApi(cfg, `/repos/${owner}/${repo}/git/refs/heads/${branch}`, {
+      method: "PATCH",
+      body: { sha: newCommit.sha, force: false },
+    });
+
+    ghSaveCfg(cfg);
+    setSyncLog(`✔ 推送成功：${state.items.length} 件，commit ${newCommit.sha.slice(0, 7)}`, "ok");
+    toast("已推送到 GitHub");
+  } catch (e) {
+    console.error(e);
+    setSyncLog("✘ " + e.message, "err");
+    toast("推送失败：" + e.message, true);
+  }
+}
+
+/* ================= 事件绑定 ================= */
+function bindEvents() {
+  // 头部
+  $("#btnAdd").addEventListener("click", () => openEditor(null));
+  $("#btnData").addEventListener("click", () => {
+    const cfg = ghLoadCfg();
+    $("#ghOwner").value = cfg.owner || GH_DEFAULTS.owner;
+    $("#ghRepo").value = cfg.repo || GH_DEFAULTS.repo;
+    $("#ghBranch").value = cfg.branch || GH_DEFAULTS.branch;
+    $("#ghPath").value = cfg.path || GH_DEFAULTS.path;
+    $("#ghToken").value = cfg.token || "";
+    $("#dataModal").hidden = false;
+    document.body.style.overflow = "hidden";
+  });
+
+  // 关闭弹窗
+  document.addEventListener("click", (e) => {
+    const closer = e.target.closest("[data-close]");
+    if (closer) closeModal(closer.dataset.close);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const open = $$(".modal:not([hidden])");
+      if (open.length) closeModal(open[open.length - 1].id);
+    }
+  });
+  // 点遮罩关闭
+  $$(".modal").forEach((m) => {
+    m.addEventListener("mousedown", (e) => { if (e.target === m) closeModal(m.id); });
+  });
+
+  // 筛选
+  $("#searchInput").addEventListener("input", renderGrid);
+  ["#fCategory", "#fSeason", "#fScene", "#fStatus", "#sortBy"].forEach((s) => {
+    $(s).addEventListener("change", () => {
+      if (s !== "#sortBy") $(s).classList.toggle("active", !!$(s).value);
+      renderGrid();
+    });
+  });
+  $("#btnClearFilters").addEventListener("click", () => {
+    ["#fCategory", "#fSeason", "#fScene", "#fStatus"].forEach((s) => {
+      $(s).value = "";
+      $(s).classList.remove("active");
+    });
+    $("#searchInput").value = "";
+    renderGrid();
+  });
+
+  // 卡片
+  $("#grid").addEventListener("click", (e) => {
+    const worn = e.target.closest("[data-worn]");
+    if (worn) { e.stopPropagation(); markWorn(worn.dataset.worn); return; }
+    const card = e.target.closest(".card");
+    if (card) {
+      const it = state.items.find((i) => i.id === card.dataset.id);
+      if (it) openEditor(it);
+    }
+  });
+
+  // 图片上传
+  const dz = $("#dropzone");
+  const fi = $("#fileInput");
+  dz.addEventListener("click", () => fi.click());
+  fi.addEventListener("change", async () => {
+    await addImageFiles(fi.files);
+    fi.value = "";
+  });
+  dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("drag"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+  dz.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    dz.classList.remove("drag");
+    await addImageFiles(e.dataTransfer.files);
+  });
+  document.addEventListener("paste", async (e) => {
+    if ($("#editorModal").hidden) return;
+    const files = [];
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    for (const it of items) {
+      if (it.type && it.type.startsWith("image/")) {
+        const f = it.getAsFile();
+        if (f) files.push(f);
+      }
+    }
+    if (files.length) {
+      e.preventDefault();
+      await addImageFiles(files);
+    }
+  });
+  $("#imgList").addEventListener("click", (e) => {
+    const rm = e.target.closest("[data-rm]");
+    if (rm) {
+      const i = Number(rm.dataset.rm);
+      state.formImages.splice(i, 1);
+      if (state.coverIndex === i) state.coverIndex = 0;
+      else if (state.coverIndex > i) state.coverIndex--;
+      renderFormImages();
+      return;
+    }
+    const cv = e.target.closest("[data-cover]");
+    if (cv) {
+      state.coverIndex = Number(cv.dataset.cover);
+      renderFormImages();
+    }
+  });
+
+  // chips & stars
+  $("#chipsSeason").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-season]");
+    if (!b) return;
+    const v = b.dataset.season;
+    state.formSeasons.has(v) ? state.formSeasons.delete(v) : state.formSeasons.add(v);
+    refreshChips();
+  });
+  $("#chipsScene").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-scene]");
+    if (!b) return;
+    const v = b.dataset.scene;
+    state.formScenes.has(v) ? state.formScenes.delete(v) : state.formScenes.add(v);
+    refreshChips();
+  });
+  $("#starInput").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-star]");
+    if (!b) return;
+    state.formRating = Number(b.dataset.star);
+    refreshChips();
+  });
+
+  // 保存/删除
+  $("#btnSave").addEventListener("click", saveEditor);
+  $("#btnDelete").addEventListener("click", deleteEditing);
+  $("#editorModal").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) saveEditor();
+  });
+
+  // 导入导出
+  $("#btnExport").addEventListener("click", exportJSON);
+  $("#btnImport").addEventListener("click", () => $("#importFile").click());
+  $("#importFile").addEventListener("change", async () => {
+    const f = $("#importFile").files[0];
+    $("#importFile").value = "";
+    if (!f) return;
+    try {
+      const text = await f.text();
+      await importJSONTextV2(text);
+    } catch (e) {
+      toast("读取文件失败：" + e.message, true);
+    }
+  });
+
+  // GitHub
+  $("#btnSaveCfg").addEventListener("click", () => {
+    const cfg = ghCfgFromForm();
+    try {
+      ghValidate(cfg);
+      ghSaveCfg(cfg);
+      setSyncLog("✔ 配置已保存在本机浏览器", "ok");
+      toast("配置已保存");
+    } catch (e) {
+      setSyncLog("✘ " + e.message, "err");
+    }
+  });
+  $("#btnPull").addEventListener("click", ghPull);
+  $("#btnPush").addEventListener("click", ghPush);
+}
+
+/* ================= 启动 ================= */
+async function init() {
+  initSelects();
+  bindEvents();
+  state.items = await loadAll();
+  renderAll();
+  if (storageMode === "ls") {
+    toast("当前浏览器不支持 IndexedDB，已降级到本地存储（容量有限，请及时导出备份）", true);
+  }
+}
+
+init().catch((e) => {
+  console.error(e);
+  toast("初始化失败：" + e.message, true);
+});
+</script>
+</body>
+</html>
