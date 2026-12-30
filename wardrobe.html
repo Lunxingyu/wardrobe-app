@@ -104,6 +104,72 @@
   .toolbar .spacer{flex:1}
   .toolbar .sort{color:var(--muted); font-size:12px; display:flex; align-items:center; gap:6px}
   .result-count{color:var(--muted); font-size:12px; padding:0 4px}
+  .toolbar .btn.active{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+  .toolbar .btn:disabled{opacity:.45; cursor:not-allowed}
+
+  /* 尺码对比 */
+  .sheet.wide{max-width:980px}
+  .cmp-head-title{display:flex; flex-direction:column; gap:2px; min-width:0}
+  .cmp-scope{font-size:12px; color:var(--muted); font-weight:400}
+  .cmp-note,.cmp-foot-note{font-size:12px; color:var(--muted)}
+  .cmp-top{display:flex; flex-direction:column; gap:8px}
+  .cmp-tools{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .cmp-check{display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--ink); cursor:pointer; user-select:none}
+  .cmp-check input{width:15px; height:15px; accent-color:var(--accent); margin:0}
+  .cmp-table tr.cmp-group td{
+    background:var(--soft); padding:8px 12px; border-bottom:1px solid var(--line);
+    font-size:12px; font-weight:600; color:var(--ink); white-space:normal;
+  }
+  .cmp-table tr.cmp-group span{font-weight:400; color:var(--muted); margin-left:8px}
+  .cmp-table tr.cmp-avg td{background:#fbf8f3; border-top:1px solid var(--line)}
+  .cmp-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--panel); max-width:100%}
+  .cmp-table{border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; font-size:13px}
+  .cmp-table th{
+    font-size:11px; font-weight:600; color:var(--muted); text-align:left; white-space:nowrap;
+    padding:9px 12px; background:var(--soft); border-bottom:1px solid var(--line);
+  }
+  .cmp-table td{padding:10px 12px; border-bottom:1px solid var(--line); white-space:nowrap; vertical-align:middle}
+  .cmp-table tbody tr:last-child td{border-bottom:none}
+  .cmp-table .num{text-align:right; font-variant-numeric:tabular-nums}
+  .cmp-table th.num{text-align:right}
+  .cmp-table .name{position:sticky; left:0; z-index:1; background:var(--panel); white-space:normal; min-width:120px; max-width:190px}
+  .cmp-table th.name{z-index:2; background:var(--soft)}
+  .cmp-table .name small{display:block; color:var(--muted); font-size:11px; margin-top:1px; font-weight:400}
+  .cmp-link{border:none; background:none; padding:0; font:inherit; font-weight:600; color:var(--ink); text-align:left; cursor:pointer}
+  .cmp-link:hover{color:var(--accent); text-decoration:underline}
+  .cmp-table .cmp-empty{color:#c2b6a3}
+  .cmp-table tfoot td{background:#fbf8f3; border-top:1px solid var(--line); border-bottom:none}
+  .cmp-table td.avg b{font-weight:600}
+  .cmp-table td.avg small{display:block; font-size:10px; color:var(--muted); font-weight:400}
+
+  /* 批量编辑 */
+  body.batch-on main{padding-bottom:100px}
+  body.batch-on #toast{bottom:96px}
+  .batch-check{
+    position:absolute; top:10px; left:10px; width:24px; height:24px; border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.9); background:rgba(255,255,255,.82);
+    display:grid; place-items:center; font-size:13px; font-weight:700; color:transparent;
+    box-shadow:0 1px 4px rgba(0,0,0,.15); z-index:2;
+  }
+  .card.selected{outline:2px solid var(--accent); outline-offset:-2px}
+  .card.selected .batch-check{background:var(--accent); border-color:var(--accent); color:#fff}
+  .batch-on .worn-btn,.batch-on .cat-badge{display:none}
+  .batch-bar{
+    position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:40;
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:10px 14px; box-shadow:var(--shadow); max-width:calc(100vw - 24px);
+  }
+  .batch-bar[hidden]{display:none}
+  .batch-count{font-size:13px; font-weight:600; margin-right:4px; white-space:nowrap}
+  .batch-field-chips{margin-top:8px}
+  @media (max-width:640px){
+    .batch-bar{bottom:10px; padding:8px 10px; gap:6px}
+    .batch-count{width:100%; text-align:center; margin-right:0}
+    body.batch-on main{padding-bottom:150px}
+    body.batch-on #toast{bottom:140px}
+    .cmp-table th,.cmp-table td{padding:8px 10px}
+  }
 
   /* grid */
   .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:18px}
@@ -147,9 +213,75 @@
   }
   .tag.season{background:#eef2ea; color:#54624c}
   .tag.scene{background:var(--accent-soft); color:#9a4a28}
+  .tag.sub{background:#eef1f6; color:#4c5b70}
+  .tag.loc{background:#edf0f4; color:#48586d}
+  /* 卡片上的尺码速览条 */
+  .m-box{
+    display:flex; flex-wrap:wrap; gap:3px 10px; align-items:baseline;
+    background:var(--soft); border-radius:9px; padding:6px 9px;
+    font-size:11px; line-height:1.45; min-height:31px;
+  }
+  .m-box span{display:inline-flex; align-items:baseline; gap:3px; white-space:nowrap}
+  .m-box i{font-style:normal; color:var(--muted)}
+  .m-box b{font-weight:600; font-variant-numeric:tabular-nums}
+  .m-box b::after{content:"cm"; font-size:9px; font-weight:400; color:var(--muted); margin-left:1px}
+  .m-box .more{color:var(--muted)}
+  .m-box.none{color:var(--muted); display:flex; align-items:center}
+  .m-box.none b::after{content:""}
   .card-foot{
     margin-top:auto; padding-top:8px; display:flex; justify-content:space-between; align-items:center;
-    border-top:1px dashed var(--line); font-size:12px; color:var(--muted);
+    border-top:1px solid var(--line); font-size:12px; color:var(--muted);
+  }
+
+  /* 速览弹窗 */
+  .quick-body{display:grid; grid-template-columns:280px 1fr; gap:20px; align-items:start}
+  .quick-media{display:flex; flex-direction:column; gap:10px}
+  .quick-stage{
+    border-radius:14px; overflow:hidden; background:var(--soft);
+    border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+    min-height:200px; max-height:62vh; position:relative; cursor:zoom-in;
+  }
+  .quick-stage img{max-width:100%; max-height:62vh; width:auto; height:auto; object-fit:contain; display:block}
+  .quick-stage .placeholder{width:100%;height:240px;display:grid;place-items:center;color:#c2b6a3;font-family:Georgia,"Songti SC",serif;font-size:34px}
+  .zoom-hint{
+    position:absolute; right:8px; bottom:8px; font-size:11px; padding:3px 9px; border-radius:999px;
+    background:rgba(30,24,18,.62); color:#fff; pointer-events:none; letter-spacing:.3px;
+  }
+  .quick-thumbs{display:flex; gap:8px; flex-wrap:wrap}
+  .quick-thumbs img{
+    width:52px; height:65px; object-fit:cover; border-radius:8px; border:2px solid transparent;
+    cursor:pointer; background:var(--soft);
+  }
+  .quick-thumbs img.on{border-color:var(--accent)}
+  .quick-info{display:flex; flex-direction:column; gap:14px; min-width:0}
+  .quick-badges{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
+  .quick-badges .pill{
+    font-size:11px; padding:2px 9px; border-radius:999px; background:var(--soft); color:#5c5347;
+  }
+  .quick-badges .pill.status{background:#eaf1ea; color:#3d6b45}
+  .quick-badges .pill.status.retired{background:#f0ebe1; color:#786f60}
+  .quick-badges .pill.status.pending{background:var(--accent-soft); color:var(--accent)}
+  .quick-badges .pill.loc{background:#edf0f4; color:#48586d}
+  .quick-price{font-family:Georgia,"Songti SC",serif; font-size:22px; font-weight:600}
+  .quick-price small{font-family:inherit; font-size:12px; color:var(--muted); font-weight:400; margin-left:8px}
+  .q-section h4{font-size:11px; letter-spacing:1.2px; color:var(--muted); font-weight:600; margin:0 0 7px}
+  .q-kv{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px 14px; font-size:13px}
+  .q-kv .k{color:var(--muted); font-size:12px; margin-right:6px}
+  .q-measures{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px}
+  .q-measures .cell{
+    background:var(--panel); border:1px solid var(--line); border-radius:9px;
+    padding:7px 9px; display:flex; flex-direction:column; gap:1px; min-width:0;
+  }
+  .q-measures .cell span{font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .q-measures .cell b{font-size:14px; font-weight:600; font-variant-numeric:tabular-nums}
+  .q-measures .cell b::after{content:" cm"; font-size:10px; font-weight:400; color:var(--muted)}
+  .q-note{font-size:13px; line-height:1.7; color:#4c443a; white-space:pre-wrap; word-break:break-word}
+  .q-link{color:var(--accent); word-break:break-all; font-size:12px}
+  .q-empty{color:var(--muted); font-size:12px}
+  @media (max-width:640px){
+    .quick-body{grid-template-columns:1fr}
+    .quick-media{max-width:220px; margin:0 auto}
+    .q-measures{grid-template-columns:repeat(2, minmax(0,1fr))}
   }
   .stars{color:var(--gold); letter-spacing:1px; font-size:12px}
   .stars .off{color:#ded5c6}
@@ -189,6 +321,16 @@
     display:flex; justify-content:space-between; align-items:center; gap:10px;
   }
   .sheet-foot .right{display:flex; gap:8px; margin-left:auto}
+
+  /* 原图查看 */
+  .modal.viewer{background:rgba(18,14,9,.86); backdrop-filter:blur(3px); z-index:70; padding:58px 14px 84px}
+  .viewer-wrap{max-width:920px; width:100%; margin:0 auto}
+  .viewer-wrap img{display:block; max-width:100%; height:auto; margin:0 auto; border-radius:10px; background:#fff; box-shadow:0 18px 60px rgba(0,0,0,.45)}
+  .viewer-close{position:fixed; top:14px; right:16px; z-index:2; background:rgba(255,255,255,.94); width:36px; height:36px; border-radius:999px}
+  .viewer-tip{
+    position:fixed; left:50%; bottom:18px; transform:translateX(-50%); color:#f0e9dd; font-size:12px;
+    background:rgba(0,0,0,.45); padding:6px 14px; border-radius:999px; white-space:nowrap;
+  }
 
   .group{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
   .group > h3{
@@ -295,6 +437,102 @@
     .modal{padding:12px 8px}
     .sheet{max-height:calc(100vh - 24px)}
   }
+  /* ===== 每日五行穿搭 ===== */
+  .field-hint{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.5; min-height:16px}
+  .daily-strip{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:linear-gradient(135deg,#fffdf8,#f8f1e6); border:1px solid var(--line);
+    border-radius:14px; padding:12px 16px; margin-bottom:16px; cursor:pointer; transition:border-color .15s;
+  }
+  .daily-strip:hover{border-color:#cfc5b4}
+  .daily-main{display:flex; flex-direction:column; gap:2px; margin-right:4px}
+  .daily-kicker{font-size:11px; letter-spacing:1.2px; color:var(--accent); font-weight:600}
+  .daily-date{font-size:14px; font-weight:600; font-family:Georgia,"Songti SC",serif; white-space:nowrap}
+  .daily-sets{display:flex; align-items:center; gap:14px; flex-wrap:wrap; flex:1 1 auto}
+  .daily-set{display:flex; align-items:center; gap:6px; font-size:12px; white-space:nowrap}
+  .daily-tag{
+    font-style:normal; font-size:11px; font-weight:600; padding:1px 7px; border-radius:999px;
+    background:var(--soft); color:#6f6658;
+  }
+  .daily-set.lucky .daily-tag{background:#fbe9e1; color:#a3451f}
+  .daily-set.good .daily-tag{background:#eaf1ea; color:#3d6b45}
+  .daily-set.avoid .daily-tag{background:#f0ebe1; color:#8a8072}
+  .daily-set.avoid .wx-names{color:var(--muted); text-decoration:line-through; text-decoration-color:#c9bfae}
+  .wx-dots{display:inline-flex; gap:3px}
+  .wx-dot{width:12px; height:12px; border-radius:50%; border:1px solid rgba(0,0,0,.12); display:inline-block}
+  .daily-link{font-size:12px; color:var(--accent); white-space:nowrap; margin-left:auto}
+  .daily-strip:hover .daily-link{text-decoration:underline}
+  .daily-sub{font-size:12px; color:var(--muted); margin-top:3px}
+  .wx-guide{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px}
+  .wx-card{
+    border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--panel);
+    display:flex; flex-direction:column; gap:7px; min-width:0;
+  }
+  .wx-card.lucky{border-color:#e9c7b4; background:#fffaf6}
+  .wx-card.good{border-color:#cfdfd0; background:#f8fbf7}
+  .wx-card.avoid{background:#f8f5ef}
+  .wx-card h4{font-size:12px; margin:0; font-weight:600; color:var(--ink)}
+  .wx-colorlist{display:flex; gap:5px; flex-wrap:wrap}
+  .wx-chip{
+    display:inline-flex; align-items:center; gap:4px; font-size:11px; padding:2px 7px 2px 4px;
+    border-radius:999px; background:rgba(255,255,255,.75); border:1px solid var(--line); white-space:nowrap;
+  }
+  .wx-chip i{width:11px; height:11px; border-radius:50%; border:1px solid rgba(0,0,0,.12); flex:none}
+  .wx-card .wx-note{font-size:11px; color:var(--muted)}
+  .daily-toolbar{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .daily-toolbar label{font-size:12px; color:var(--muted)}
+  .daily-toolbar input[type="date"]{
+    padding:6px 10px; border-radius:8px; border:1px solid var(--line); background:var(--panel);
+    font:inherit; font-size:13px; color:inherit; color-scheme:light;
+  }
+  .daily-toolbar select{
+    padding:6px 24px 6px 10px; border-radius:8px; border:1px solid var(--line); background:var(--panel);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23867d70' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 9px center; appearance:none; -webkit-appearance:none;
+  }
+  .daily-items{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px}
+  .d-item{
+    display:flex; align-items:center; gap:9px; padding:7px 9px; border:1px solid var(--line);
+    border-radius:10px; background:var(--panel); cursor:pointer; min-width:0; transition:border-color .15s;
+  }
+  .d-item:hover{border-color:#cfc5b4}
+  .d-item img,.d-item .ph{
+    width:38px; height:47px; border-radius:6px; object-fit:cover; background:var(--soft); flex:none;
+    display:grid; place-items:center; color:#c2b6a3; font-size:12px;
+  }
+  .d-name{font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .d-meta{font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .tier{
+    font-size:10px; padding:1px 6px; border-radius:999px; white-space:nowrap; border:1px solid transparent;
+    margin-left:auto; flex:none; line-height:1.6;
+  }
+  .tier.t1{background:#fbe9e1; color:#a3451f; border-color:#f0cfbd}
+  .tier.t2{background:#eaf1ea; color:#3d6b45; border-color:#cfe0d2}
+  .tier.t3{background:var(--soft); color:#786f60}
+  .tier.t0{background:var(--soft); color:var(--muted)}
+  .d-outfits{display:flex; flex-direction:column; gap:10px}
+  .d-outfit{border:1px solid var(--line); border-radius:12px; background:var(--panel); padding:10px 12px}
+  .d-outfit-head{display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:12px; color:var(--muted); flex-wrap:wrap}
+  .d-outfit-head b{font-size:13px; color:var(--ink)}
+  .d-pieces{display:flex; gap:8px; flex-wrap:wrap}
+  .d-piece{
+    display:flex; align-items:center; gap:6px; padding:4px 8px 4px 4px; border:1px solid var(--line);
+    border-radius:9px; background:#fdfbf7; max-width:100%; min-width:0;
+  }
+  .d-piece img,.d-piece .ph{
+    width:30px; height:38px; border-radius:5px; object-fit:cover; background:var(--soft); flex:none;
+    display:grid; place-items:center; color:#c2b6a3; font-size:11px;
+  }
+  .d-piece .pn{font-size:12px; max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .d-piece .tier{margin-left:0}
+  @media (max-width:640px){
+    .daily-strip{gap:8px 12px; padding:10px 12px}
+    .daily-sets{gap:8px 12px}
+    .daily-link{margin-left:0}
+    .wx-guide{grid-template-columns:1fr}
+    .daily-items{grid-template-columns:1fr}
+    .d-piece .pn{max-width:96px}
+  }
 </style>
 </head>
 <body>
@@ -314,15 +552,20 @@
 </header>
 
 <main>
+  <section class="daily-strip" id="dailyStrip" role="button" tabindex="0" title="点击查看今日五行穿搭建议"></section>
   <section class="stats" id="statsRow"></section>
 
   <section class="toolbar">
     <select id="fCategory"><option value="">全部类别</option></select>
+    <select id="fSubcat"><option value="">全部款式</option></select>
     <select id="fSeason"><option value="">全部季节</option></select>
     <select id="fScene"><option value="">全部场景</option></select>
     <select id="fStatus"><option value="">全部状态</option></select>
+    <select id="fLocation"><option value="">全部位置</option></select>
     <button class="btn small hidden" id="btnClearFilters">清除筛选</button>
     <span class="spacer"></span>
+    <button class="btn small" id="btnCompare" title="把当前筛选结果并排对比尺寸">尺码对比</button>
+    <button class="btn small" id="btnBatch" title="多选后批量修改类别、款式、位置等">批量编辑</button>
     <span class="result-count" id="resultCount"></span>
     <label class="sort">排序
       <select id="sortBy">
@@ -330,6 +573,7 @@
         <option value="rating">喜好程度</option>
         <option value="worn">穿着次数</option>
         <option value="price">价格</option>
+        <option value="cost">单次穿着成本</option>
       </select>
     </label>
   </section>
@@ -370,16 +614,25 @@
             <select id="fCat"></select>
           </div>
           <div class="field">
+            <label>款式（细分）</label>
+            <select id="fSubcatSel"></select>
+          </div>
+          <div class="field">
             <label>颜色</label>
-            <input id="fColor" type="text" placeholder="如：米白 / 雾霾蓝">
+            <input id="fColor" type="text" list="dlColor" placeholder="如：米白 / 雾霾蓝">
+            <div class="field-hint" id="colorWxHint"></div>
           </div>
           <div class="field">
             <label>品牌</label>
-            <input id="fBrand" type="text">
+            <input id="fBrand" type="text" list="dlBrand" placeholder="输入过一次会自动补全">
           </div>
           <div class="field">
             <label>状态</label>
             <select id="fStatusSel"></select>
+          </div>
+          <div class="field">
+            <label>存放位置</label>
+            <select id="fLoc"></select>
           </div>
         </div>
       </section>
@@ -397,7 +650,7 @@
           </div>
           <div class="field">
             <label>购买店铺</label>
-            <input id="fShop" type="text" placeholder="如：某宝 / 优衣库线下">
+            <input id="fShop" type="text" list="dlShop" placeholder="如：某宝 / 优衣库线下">
           </div>
           <div class="field">
             <label>链接</label>
@@ -419,7 +672,7 @@
           </div>
           <div class="field">
             <label>材质</label>
-            <input id="fMaterial" type="text" placeholder="如：100% 棉">
+            <input id="fMaterial" type="text" list="dlMaterial" placeholder="如：100% 棉">
           </div>
           <div class="field">
             <label>厚薄</label>
@@ -477,6 +730,107 @@
       </div>
     </footer>
   </div>
+</div>
+
+<!-- ======== 尺码速览（只读） ======== -->
+<div class="modal" id="quickModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <header class="sheet-head">
+      <h2 id="quickTitle">单品速览</h2>
+      <button class="icon-btn" data-close="quickModal">✕</button>
+    </header>
+    <div class="sheet-body" id="quickBody"></div>
+    <footer class="sheet-foot">
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <button class="btn" id="btnQuickWorn">今天穿了 +1</button>
+        <button class="btn" id="btnQuickMove">移至东莞</button>
+      </div>
+      <div class="right">
+        <button class="btn" data-close="quickModal">关闭</button>
+        <button class="btn primary" id="btnQuickEdit">编辑详情</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ======== 尺码对比 ======== -->
+<div class="modal" id="cmpModal" hidden>
+  <div class="sheet wide" role="dialog" aria-modal="true">
+    <header class="sheet-head">
+      <div class="cmp-head-title">
+        <h2>尺码对比</h2>
+        <p class="cmp-scope" id="cmpScope"></p>
+      </div>
+      <button class="icon-btn" data-close="cmpModal">✕</button>
+    </header>
+    <div class="sheet-body" id="cmpBody"></div>
+    <footer class="sheet-foot">
+      <span class="cmp-foot-note">单位 cm；点单品名可看详情</span>
+      <div class="right"><button class="btn" data-close="cmpModal">关闭</button></div>
+    </footer>
+  </div>
+</div>
+
+<!-- ======== 批量编辑 ======== -->
+<div class="modal" id="batchModal" hidden>
+  <div class="sheet narrow" role="dialog" aria-modal="true">
+    <header class="sheet-head">
+      <h2 id="batchTitle">批量编辑</h2>
+      <button class="icon-btn" data-close="batchModal">✕</button>
+    </header>
+    <div class="sheet-body">
+      <p class="hint">只有你在这里选择的项才会被修改，显示「不修改」的保持原样。</p>
+      <section class="group">
+        <h3>分类与状态</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>类别</label>
+            <select id="bCat"></select>
+          </div>
+          <div class="field">
+            <label>款式（细分）</label>
+            <select id="bSubcat"></select>
+          </div>
+          <div class="field">
+            <label>状态</label>
+            <select id="bStatus"></select>
+          </div>
+          <div class="field">
+            <label>存放位置</label>
+            <select id="bLoc"></select>
+          </div>
+        </div>
+      </section>
+      <section class="group">
+        <h3>季节与场景</h3>
+        <div class="field">
+          <label>适用季节</label>
+          <select id="bSeasonMode"></select>
+          <div class="chips batch-field-chips" id="bSeasonChips"></div>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>使用场景</label>
+          <select id="bSceneMode"></select>
+          <div class="chips batch-field-chips" id="bSceneChips"></div>
+        </div>
+      </section>
+    </div>
+    <footer class="sheet-foot">
+      <div class="right">
+        <button class="btn" data-close="batchModal">取消</button>
+        <button class="btn primary" id="btnBatchApply">应用到 0 件</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<!-- ======== 批量操作条 ======== -->
+<div class="batch-bar" id="batchBar" hidden>
+  <span class="batch-count" id="batchCount">已选 0 件</span>
+  <button class="btn small" id="btnBatchAll">全选当前</button>
+  <button class="btn small accent" id="btnBatchEdit">批量设置</button>
+  <button class="btn small danger" id="btnBatchDel">删除</button>
+  <button class="btn small" id="btnBatchExit">完成</button>
 </div>
 
 <!-- ======== 数据 & 同步 ======== -->
@@ -537,16 +891,58 @@
   </div>
 </div>
 
+<!-- ======== 今日五行穿搭 ======== -->
+<div class="modal" id="dailyModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <header class="sheet-head">
+      <div>
+        <h2>今日穿搭 · 五行</h2>
+        <p class="daily-sub" id="dailySub"></p>
+      </div>
+      <button class="icon-btn" data-close="dailyModal">✕</button>
+    </header>
+    <div class="sheet-body" id="dailyBody"></div>
+    <footer class="sheet-foot">
+      <span class="hint">按当日地支五行推算，仅供穿搭参考</span>
+      <div class="right"><button class="btn" data-close="dailyModal">关闭</button></div>
+    </footer>
+  </div>
+</div>
+
+<!-- ======== 原图查看 ======== -->
+<div class="modal viewer" id="imgViewer" hidden>
+  <button class="icon-btn viewer-close" data-close="imgViewer" title="关闭">✕</button>
+  <div class="viewer-wrap"><img id="viewerImg" alt="完整原图"></div>
+  <div class="viewer-tip">上下滑动查看完整图片 · 按 Esc 或点空白处关闭</div>
+</div>
+
+<datalist id="dlBrand"></datalist>
+<datalist id="dlShop"></datalist>
+<datalist id="dlColor"></datalist>
+<datalist id="dlMaterial"></datalist>
+
 <div id="toast"></div>
 
 <script>
 "use strict";
 
 /* ================= 常量 ================= */
-const CATEGORIES = ["上装", "下装", "裙装", "外套", "鞋履", "包袋", "配饰", "其他"];
+const CATEGORIES = ["上装", "外套", "下装", "裙装", "鞋履", "包袋", "配饰", "其他"];
+// 二级分类：大类 -> 款式。旧数据没有 subcategory 也能正常显示
+const SUBCATS = {
+  "上装": ["短袖T恤", "长袖T恤", "Polo衫", "衬衫", "卫衣", "针织衫/毛衣", "背心/吊带", "其他上装"],
+  "外套": ["夹克", "大衣", "风衣", "西装外套", "羽绒服", "开衫", "马甲", "其他外套"],
+  "下装": ["牛仔裤", "休闲长裤", "西裤", "短裤", "运动裤", "其他下装"],
+  "裙装": ["连衣裙", "半身裙", "吊带裙", "其他裙装"],
+  "鞋履": ["运动鞋", "板鞋", "皮鞋", "靴子", "凉鞋", "拖鞋", "其他鞋履"],
+  "包袋": ["双肩包", "单肩包", "斜挎包", "手提包", "托特包", "其他包袋"],
+  "配饰": ["帽子", "围巾", "腰带", "首饰", "眼镜", "袜子", "其他配饰"],
+  "其他": [],
+};
 const SEASONS = ["春", "夏", "秋", "冬"];
 const SCENES = ["通勤", "约会", "运动", "旅行", "居家", "正式", "休闲"];
 const STATUSES = ["在穿", "闲置", "待处理"];
+const LOCATIONS = ["深圳", "东莞"];
 const FITS = ["", "修身", "合身", "宽松", "廓形"];
 const THICKS = ["", "薄", "适中", "厚"];
 
@@ -583,9 +979,17 @@ function uid() {
   return "w_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
 }
 function todayStr() {
-  const d = new Date();
+  return dateToStr(new Date());
+}
+function dateToStr(d) {
   const p = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function parseDateStr(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
+  if (!m) return new Date();
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return isNaN(d.getTime()) ? new Date() : d;
 }
 let toastTimer = null;
 function toast(msg, isErr) {
@@ -703,7 +1107,18 @@ const state = {
   formRating: 0,
   measureMap: {},      // 模板尺寸：label -> value
   formCustom: [],      // 自定义尺寸：[{label, value}]
+  quickId: null,       // 速览中的单品
+  quickImg: 0,         // 速览当前图片下标
+  cmpIds: [],          // 尺码对比中的单品 id 列表
+  batchMode: false,    // 是否处于批量多选模式
+  batchSelected: new Set(), // 批量模式下已选单品 id
+  batchSeasons: new Set(),  // 批量弹窗中选中的季节
+  batchScenes: new Set(),   // 批量弹窗中选中的场景
   tombstones: [],      // 删除记录：[{id, updatedAt}]，多端合并时防止已删单品"复活"
+  dailyLoc: "深圳",    // 今日穿搭推荐的位置
+  dailySeed: 0,        // 今日搭配「换一批」的轮换序号
+  dailyDate: null,     // 穿搭日历查看的日期（null = 今天）
+  cmpGroupSleeve: true, // 尺码对比是否按袖型分组
 };
 const syncMeta = { dirty: false, lastSyncAt: 0, lastError: "" };
 
@@ -778,19 +1193,25 @@ function starsHtml(n) {
 function getFilteredItems() {
   const kw = $("#searchInput").value.trim().toLowerCase();
   const cat = $("#fCategory").value;
+  const subcat = $("#fSubcat").value;
   const season = $("#fSeason").value;
   const scene = $("#fScene").value;
   const status = $("#fStatus").value;
+  const loc = $("#fLocation").value;
   const sort = $("#sortBy").value;
 
   let list = state.items.filter((it) => {
     if (cat && it.category !== cat) return false;
+    if (subcat === "__none__") { if (it.subcategory) return false; }
+    else if (subcat && it.subcategory !== subcat) return false;
     if (season && !(it.seasons || []).includes(season)) return false;
     if (scene && !(it.scenes || []).includes(scene)) return false;
     if (status && it.status !== status) return false;
+    if (loc === "__none__") { if (it.location) return false; }
+    else if (loc && it.location !== loc) return false;
     if (kw) {
       const measureText = (it.measurements || []).map((m) => `${m.label} ${m.value}`).join(" ");
-      const hay = [it.name, it.brand, it.color, it.shop, it.material, it.note, it.size, measureText]
+      const hay = [it.name, it.brand, it.color, it.shop, it.material, it.note, it.size, it.category, it.subcategory, it.location, measureText]
         .filter(Boolean).join(" ").toLowerCase();
       if (!hay.includes(kw)) return false;
     }
@@ -801,9 +1222,27 @@ function getFilteredItems() {
     if (sort === "rating") return (b.rating || 0) - (a.rating || 0);
     if (sort === "worn") return (b.wearCount || 0) - (a.wearCount || 0);
     if (sort === "price") return (b.price || 0) - (a.price || 0);
+    if (sort === "cost") {
+      const ca = (a.price || 0) / Math.max(a.wearCount || 0, 1);
+      const cb = (b.price || 0) / Math.max(b.wearCount || 0, 1);
+      return cb - ca || (b.price || 0) - (a.price || 0);
+    }
     return (b.createdAt || 0) - (a.createdAt || 0);
   });
   return list;
+}
+
+function fmtYuan(n) {
+  const r = Math.round(n * 10) / 10;
+  return "¥" + (Number.isInteger(r) ? r.toLocaleString("zh-CN") : r.toFixed(1));
+}
+
+// 单次穿着成本：没填价格或还没穿过时返回 null
+function costPerWear(it) {
+  if (typeof it.price !== "number" || !(it.price > 0)) return null;
+  const n = it.wearCount || 0;
+  if (n <= 0) return null;
+  return it.price / n;
 }
 
 function renderStats() {
@@ -814,10 +1253,16 @@ function renderStats() {
   const rated = items.filter((i) => i.rating > 0);
   const avg = rated.length ? (rated.reduce((s, i) => s + i.rating, 0) / rated.length).toFixed(1) : "—";
   const worn = items.reduce((s, i) => s + (i.wearCount || 0), 0);
+  const szCount = items.filter((i) => i.location === "深圳").length;
+  const dgCount = items.filter((i) => i.location === "东莞").length;
+  const priced = items.filter((i) => typeof i.price === "number" && i.price > 0);
+  const totalValue = priced.reduce((s, i) => s + i.price, 0);
   $("#statsRow").innerHTML = `
     <div class="stat"><b>${total}</b><span>单品总数</span></div>
     <div class="stat"><b>${active}</b><span>在穿</span></div>
     <div class="stat"><b>${idle}</b><span>闲置 / 待处理</span></div>
+    <div class="stat"><b>${szCount} / ${dgCount}</b><span>深圳 / 东莞</span></div>
+    <div class="stat"><b>${priced.length ? fmtYuan(totalValue) : "—"}</b><span>衣橱总价值</span></div>
     <div class="stat"><b>${avg}</b><span>平均喜好度</span></div>
     <div class="stat"><b>${worn}</b><span>累计穿着次数</span></div>
   `;
@@ -830,7 +1275,19 @@ function renderGrid() {
   const hasAny = state.items.length > 0;
 
   $("#resultCount").textContent = hasAny ? `共 ${list.length} 件` : "";
-  const filtersOn = ["#fCategory", "#fSeason", "#fScene", "#fStatus"].some((s) => $(s).value)
+  // 尺码对比按钮：至少 2 件可用
+  const cmpBtn = $("#btnCompare");
+  if (cmpBtn) {
+    cmpBtn.disabled = list.length < 2;
+    cmpBtn.title = list.length < 2 ? "至少需要 2 件单品才能对比" : "把当前筛选结果并排对比尺寸";
+  }
+  // 批量模式：选择集只保留当前可见项
+  if (state.batchMode) {
+    const visible = new Set(list.map((i) => i.id));
+    Array.from(state.batchSelected).forEach((id) => { if (!visible.has(id)) state.batchSelected.delete(id); });
+    updateBatchBar();
+  }
+  const filtersOn = ["#fCategory", "#fSubcat", "#fSeason", "#fScene", "#fStatus", "#fLocation"].some((s) => $(s).value)
     || $("#searchInput").value.trim() !== "";
   $("#btnClearFilters").classList.toggle("hidden", !filtersOn);
 
@@ -851,18 +1308,23 @@ function renderGrid() {
   empty.classList.add("hidden");
 
   grid.innerHTML = list.map((it) => {
-    const cover = (it.images && it.images[it.coverIndex || 0]) || (it.images && it.images[0]) || "";
+    const imgs = it.images || [];
+    const cover = imgs[it.coverIndex || 0] || imgs[0] || "";
     const tags = [
+      ...(it.location ? [`<span class="tag loc">${esc(it.location)}</span>`] : []),
       ...(it.seasons || []).map((s) => `<span class="tag season">${esc(s)}</span>`),
       ...(it.scenes || []).map((s) => `<span class="tag scene">${esc(s)}</span>`),
     ].join("");
     const meta = [it.brand, it.color, it.size].filter(Boolean).map(esc).join(" · ");
     const statusCls = it.status === "闲置" ? "retired" : it.status === "待处理" ? "pending" : "";
+    const catLabel = (it.category || "其他") + (it.subcategory ? " · " + it.subcategory : "");
+    const sel = state.batchMode && state.batchSelected.has(it.id);
     return `
-      <article class="card" data-id="${esc(it.id)}">
+      <article class="card${sel ? " selected" : ""}" data-id="${esc(it.id)}">
         <div class="thumb">
           ${cover ? `<img src="${cover}" alt="${esc(it.name)}" loading="lazy">` : '<div class="placeholder">衣</div>'}
-          <span class="cat-badge">${esc(it.category || "其他")}</span>
+          ${state.batchMode ? '<span class="batch-check">✓</span>' : ""}
+          <span class="cat-badge">${esc(catLabel)}</span>
           ${it.status ? `<span class="status-dot ${statusCls}">${esc(it.status)}</span>` : ""}
           <button type="button" class="worn-btn" data-worn="${esc(it.id)}">今天穿了 +1</button>
         </div>
@@ -870,6 +1332,7 @@ function renderGrid() {
           <h3>${esc(it.name || "未命名")}</h3>
           ${meta ? `<p class="meta">${meta}</p>` : ""}
           <div class="tags">${tags}</div>
+          ${measureBoxHtml(it)}
           <div class="card-foot">
             ${starsHtml(it.rating || 0)}
             <span>${it.wearCount ? `穿了 ${it.wearCount} 次` : "还没穿过"}</span>
@@ -880,9 +1343,564 @@ function renderGrid() {
   }).join("");
 }
 
+// 卡片上的尺码摘要：最多展示前 4 项尺寸，其余收起
+function measureBoxHtml(it) {
+  const ms = (it.measurements || []).filter((m) => m && m.label && m.value !== "");
+  if (!ms.length) return `<div class="m-box none">${it.size ? "尺码 " + esc(it.size) + " · " : ""}未填具体尺寸</div>`;
+  const shown = ms.slice(0, 4);
+  const more = ms.length - shown.length;
+  return `<div class="m-box" title="点击卡片查看全部尺寸">`
+    + shown.map((m) => `<span><i>${esc(m.label)}</i><b>${esc(m.value)}</b></span>`).join("")
+    + (more > 0 ? `<span class="more">+${more}</span>` : "")
+    + `</div>`;
+}
+
 function renderAll() {
+  renderDailyStrip();
   renderStats();
   renderGrid();
+}
+
+/* ================= 每日五行穿搭 ================= */
+// 按日支五行推算：大吉=当日五行所生，次吉=当日五行，不宜=当日五行所克
+// （与常见五行穿衣日历口径一致，如 2026-12-30 戊寅日属木 → 大吉火、次吉木、不宜土）
+const WX_BRANCHES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+const WX_BRANCH_EL = ["水", "土", "木", "木", "土", "火", "火", "土", "金", "金", "土", "水"];
+const WX_STEMS = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+const WX_SHENG = { 木: "火", 火: "土", 土: "金", 金: "水", 水: "木" };
+const WX_KE = { 木: "土", 土: "水", 水: "火", 火: "金", 金: "木" };
+const WX_ORDER = ["金", "木", "水", "火", "土"];
+const WX_COLORS = {
+  金: [["金", "#c9a227"], ["银", "#b9bdc3"], ["白", "#f3efe7"]],
+  木: [["绿", "#4f8a5b"], ["青", "#2f8f8a"], ["碧", "#7ab893"]],
+  水: [["蓝", "#3b6ea8"], ["黑", "#2b2b2b"], ["灰", "#8a8a8a"]],
+  火: [["红", "#c8443c"], ["橙", "#d9823b"], ["粉", "#e3a0ab"]],
+  土: [["黄", "#d8b24a"], ["米", "#e5d7bd"], ["棕", "#8a6a48"]],
+};
+// 先匹配复合色名（去掉后不再按单字拆），再按单字关键字归类
+const WX_COLOR_COMPOUND = {
+  "米白": "金", "奶白": "金", "象牙白": "金", "银白": "金", "银灰": "金", "白金": "金",
+  "藏青": "水", "藏蓝": "水", "牛仔蓝": "水", "雾霾蓝": "水", "天蓝": "水", "湖蓝": "水", "宝蓝": "水", "灰蓝": "水",
+  "卡其": "土", "驼色": "土", "咖啡": "土", "焦糖": "土", "奶茶": "土", "燕麦": "土", "杏色": "土",
+  "酒红": "火", "枣红": "火", "砖红": "火", "玫红": "火", "珊瑚": "火", "紫色": "火",
+  "军绿": "木", "墨绿": "木", "橄榄绿": "木", "薄荷绿": "木", "草绿": "木",
+};
+const WX_COLOR_WORDS = {
+  金: ["金", "银", "白"],
+  木: ["绿", "青", "碧", "翠", "薄荷"],
+  水: ["蓝", "黑", "灰"],
+  火: ["红", "橙", "橘", "粉", "紫", "赤", "玫"],
+  土: ["黄", "米", "棕", "褐", "咖", "驼", "卡其", "杏", "土", "麦"],
+};
+
+function colorElements(text) {
+  let s = String(text || "").toLowerCase().replace(/\s+/g, "");
+  if (!s) return [];
+  const found = new Set();
+  Object.keys(WX_COLOR_COMPOUND).sort((a, b) => b.length - a.length).forEach((w) => {
+    if (s.includes(w)) { found.add(WX_COLOR_COMPOUND[w]); s = s.split(w).join("|"); }
+  });
+  Object.entries(WX_COLOR_WORDS).forEach(([el, words]) => {
+    if (words.some((w) => s.includes(w))) found.add(el);
+  });
+  return WX_ORDER.filter((el) => found.has(el));
+}
+
+function dayGanzhi(date = new Date()) {
+  const days = Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(2024, 0, 1)) / 86400000);
+  const idx = ((days % 60) + 60) % 60; // 2024-01-01 为甲子日
+  return {
+    idx,
+    stem: WX_STEMS[idx % 10],
+    branch: WX_BRANCHES[idx % 12],
+    branchIdx: idx % 12,
+    el: WX_BRANCH_EL[idx % 12],
+  };
+}
+
+function getDailyGuide(date = new Date()) {
+  const gz = dayGanzhi(date);
+  const lucky = WX_SHENG[gz.el];
+  const good = gz.el;
+  const avoid = WX_KE[gz.el];
+  return {
+    date, ...gz, lucky, good, avoid,
+    neutral: WX_ORDER.filter((e) => ![lucky, good, avoid].includes(e)),
+  };
+}
+
+function wxTierOf(it, guide) {
+  const els = colorElements(it.color);
+  if (!els.length) return { tier: 0, label: "颜色未识别", els };
+  if (els.includes(guide.lucky)) return { tier: 1, label: "大吉", els };
+  if (els.includes(guide.good)) return { tier: 2, label: "次吉", els };
+  if (els.includes(guide.avoid)) return { tier: 4, label: "不宜", els };
+  return { tier: 3, label: "中性", els };
+}
+
+function seasonOfMonth(monthIdx) {
+  if (monthIdx >= 2 && monthIdx <= 4) return "春";
+  if (monthIdx >= 5 && monthIdx <= 7) return "夏";
+  if (monthIdx >= 8 && monthIdx <= 10) return "秋";
+  return "冬";
+}
+
+function dateLabel(d) {
+  return `${d.getMonth() + 1}月${d.getDate()}日 周${"日一二三四五六"[d.getDay()]}`;
+}
+
+function wxDots(el) {
+  return `<span class="wx-dots">${(WX_COLORS[el] || []).map(([name, hex]) => `<i class="wx-dot" style="background:${hex}" title="${esc(name)}"></i>`).join("")}</span>`;
+}
+
+function wxColorNames(el) {
+  return (WX_COLORS[el] || []).map((c) => c[0]).join(" ");
+}
+
+function renderDailyStrip() {
+  const el = $("#dailyStrip");
+  if (!el) return;
+  const g = getDailyGuide();
+  el.innerHTML = `
+    <div class="daily-main">
+      <span class="daily-kicker">今日五行 · 穿搭</span>
+      <span class="daily-date">${dateLabel(g.date)} · ${g.stem}${g.branch}日（${g.el}）</span>
+    </div>
+    <div class="daily-sets">
+      <span class="daily-set lucky"><i class="daily-tag">大吉</i>${wxDots(g.lucky)}<span class="wx-names">${wxColorNames(g.lucky)}</span></span>
+      <span class="daily-set good"><i class="daily-tag">次吉</i>${wxDots(g.good)}<span class="wx-names">${wxColorNames(g.good)}</span></span>
+      <span class="daily-set avoid"><i class="daily-tag">不宜</i>${wxDots(g.avoid)}<span class="wx-names">${wxColorNames(g.avoid)}</span></span>
+    </div>
+    <span class="daily-link">看今日搭配 ›</span>
+  `;
+}
+
+// 从衣橱里按五行与季节、位置、喜好、穿着记录打分（排除不宜色，只取「在穿」）
+function dailyPool(guide, loc, date = guide.date || new Date()) {
+  const curSeason = seasonOfMonth(date.getMonth());
+  const dayStr = dateToStr(date);
+  const out = [];
+  state.items.forEach((it) => {
+    if ((it.status || "在穿") !== "在穿") return;
+    if (loc && it.location && it.location !== loc) return;
+    const t = wxTierOf(it, guide);
+    if (t.tier === 4) return;
+    let score = t.tier === 1 ? 100 : t.tier === 2 ? 70 : t.tier === 3 ? 35 : 10;
+    if ((it.seasons || []).includes(curSeason)) score += 18;
+    if (loc && it.location === loc) score += 10;
+    if (it.lastWorn === dayStr) score -= 16;
+    score += (it.rating || 0) * 3;
+    score += Math.min(it.wearCount || 0, 10) * 0.5;
+    out.push({ it, tier: t.tier, label: t.label, els: t.els, score });
+  });
+  return out;
+}
+
+function buildOutfits(pool, seed, date = new Date()) {
+  const usable = pool.filter((p) => p.tier !== 0); // 颜色未识别的不进搭配，避免撞到不宜色
+  const group = (cats) => usable.filter((p) => cats.includes(p.it.category))
+    .sort((a, b) => b.score - a.score || String(a.it.id).localeCompare(String(b.it.id)));
+  const pools = {
+    top: group(["上装"]), bottom: group(["下装"]), dress: group(["裙装"]),
+    outer: group(["外套"]), shoes: group(["鞋履"]), bag: group(["包袋"]),
+  };
+  const wantOuter = seasonOfMonth(date.getMonth()) !== "夏";
+  const at = (list, n) => list.length ? list[((n % list.length) + list.length) % list.length] : null;
+  const outs = [];
+  const seen = new Set();
+  for (let i = 0; i < 16 && outs.length < 3; i++) {
+    const k = Math.floor(i / 3);
+    const pieces = [];
+    if (pools.dress.length && i % 3 === 1) {
+      pieces.push(at(pools.dress, seed + k));
+    } else {
+      const top = at(pools.top, seed + i);
+      const bottom = at(pools.bottom, seed * 2 + i);
+      if (top && bottom) pieces.push(top, bottom);
+      else if (pools.dress.length) pieces.push(at(pools.dress, seed + k));
+      else continue;
+    }
+    if (wantOuter && pools.outer.length) {
+      const outer = at(pools.outer, seed + i);
+      if (outer && !pieces.some((p) => p.it.category === "外套")) pieces.push(outer);
+    }
+    const shoes = at(pools.shoes, seed * 2 + i);
+    if (shoes) pieces.push(shoes);
+    const bag = pools.bag.length ? at(pools.bag, seed * 3 + i) : null;
+    if (bag) pieces.push(bag);
+    const key = pieces.map((p) => p.it.id).sort().join("|");
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    outs.push(pieces);
+  }
+  return outs;
+}
+
+function coverOf(it) {
+  const imgs = it.images || [];
+  return imgs[it.coverIndex || 0] || imgs[0] || "";
+}
+
+function openDailyModal() {
+  if (state.dailyLoc == null) state.dailyLoc = "深圳";
+  renderDailyView();
+  $("#dailyModal").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function renderDailyView() {
+  const selStr = state.dailyDate || todayStr();
+  const date = state.dailyDate ? parseDateStr(selStr) : new Date();
+  const isToday = selStr === todayStr();
+  const g = getDailyGuide(date);
+  const loc = state.dailyLoc == null ? "深圳" : state.dailyLoc;
+  $("#dailySub").textContent = `${isToday ? "今天 · " : ""}${dateLabel(g.date)} · ${g.stem}${g.branch}日（日支属${g.el}） · 按日支五行推算`;
+
+  const pool = dailyPool(g, loc, date);
+  const luckyItems = pool.filter((p) => p.tier === 1 || p.tier === 2)
+    .sort((a, b) => a.tier - b.tier || b.score - a.score);
+  const inLoc = (it) => !loc || !it.location || it.location === loc;
+  const activeInLoc = (it) => (it.status || "在穿") === "在穿" && inLoc(it);
+  const avoidItems = state.items.filter((it) => activeInLoc(it) && wxTierOf(it, g).tier === 4);
+  const unknownItems = state.items.filter((it) => activeInLoc(it) && wxTierOf(it, g).tier === 0 && String(it.color || "").trim());
+
+  const wxCard = (cls, title, el, note) => `
+    <div class="wx-card ${cls}">
+      <h4>${title}</h4>
+      <div class="wx-colorlist">${WX_COLORS[el].map(([n, hex]) => `<span class="wx-chip"><i style="background:${hex}"></i>${n}</span>`).join("")}</div>
+      <div class="wx-note">${note}</div>
+    </div>`;
+
+  const itemRow = (p) => {
+    const it = p.it;
+    const cover = coverOf(it);
+    return `<div class="d-item" data-daily-item="${esc(it.id)}" title="查看详情">
+      ${cover ? `<img src="${cover}" alt="">` : '<span class="ph">衣</span>'}
+      <div style="min-width:0; flex:1">
+        <div class="d-name">${esc(it.name || "未命名")}</div>
+        <div class="d-meta">${esc([it.category, it.color].filter(Boolean).join(" · ") || "—")}</div>
+      </div>
+      <span class="tier t${p.tier}">${p.label}</span>
+    </div>`;
+  };
+  const locName = loc || "全部位置";
+  const itemHtml = luckyItems.length
+    ? `<div class="daily-items">${luckyItems.map(itemRow).join("")}</div>`
+    : `<div class="q-empty">按「${locName}」筛选，衣橱里暂时没有大吉色 / 次吉色的「在穿」单品。${loc !== "" ? "可以切换位置看看，或检查单品的颜色字段。" : "先在编辑里补充颜色即可识别五行。"}</div>`;
+
+  const outfits = buildOutfits(pool, state.dailySeed, date);
+  const outfitHtml = outfits.length
+    ? `<div class="d-outfits">` + outfits.map((pieces, idx) => {
+        const luckyN = pieces.filter((p) => p.tier === 1).length;
+        const goodN = pieces.filter((p) => p.tier === 2).length;
+        const tag = luckyN ? `含 ${luckyN} 件大吉色` : goodN ? `含 ${goodN} 件次吉色` : "中性色协调";
+        const pieceHtml = pieces.map((p) => {
+          const it = p.it;
+          const cover = coverOf(it);
+          return `<div class="d-piece" title="${esc(p.label)}">
+            ${cover ? `<img src="${cover}" alt="">` : '<span class="ph">衣</span>'}
+            <span class="pn">${esc(it.name || "未命名")}</span>
+            <span class="tier t${p.tier}">${p.label}</span>
+          </div>`;
+        }).join("");
+        const hasShoes = pieces.some((p) => p.it.category === "鞋履");
+        return `<div class="d-outfit">
+          <div class="d-outfit-head"><b>搭配 ${idx + 1}</b><span>${tag}</span>${hasShoes ? "" : "<span>· 未配鞋履</span>"}</div>
+          <div class="d-pieces">${pieceHtml}</div>
+        </div>`;
+      }).join("") + `</div>`
+    : `<div class="q-empty">可用的「在穿」单品还凑不出一套搭配（至少需要上装+下装，或一件裙装），先补充几件吧。</div>`;
+
+  const tips = [];
+  if (avoidItems.length) {
+    tips.push(`<div class="q-empty">${isToday ? "今日" : "当日"}不宜色单品 ${avoidItems.length} 件（已从推荐中避开）：${avoidItems.map((i) => esc(i.name || "未命名")).join("、")}</div>`);
+  }
+  if (unknownItems.length) {
+    const vals = Array.from(new Set(unknownItems.map((i) => i.color)));
+    tips.push(`<div class="q-empty">有 ${unknownItems.length} 件颜色无法识别五行（${vals.slice(0, 6).map(esc).join("、")}${vals.length > 6 ? "…" : ""}），可点进单品把颜色改成常见色名。</div>`);
+  }
+
+  $("#dailyBody").innerHTML = `
+    <div class="wx-guide">
+      ${wxCard("lucky", "大吉色 · 当日旺运", g.lucky, "当日五行所生，最推荐")}
+      ${wxCard("good", "次吉色 · 平稳相助", g.good, "与当日五行同气，次选")}
+      ${wxCard("avoid", "不宜色 · 尽量避开", g.avoid, "当日五行所克，少用")}
+    </div>
+    <div class="daily-toolbar">
+      <label for="dailyDate">日期</label>
+      <input type="date" id="dailyDate" value="${selStr}">
+      ${isToday ? "" : '<button class="btn small" id="btnDailyToday">回到今天</button>'}
+      <label for="dailyLoc">推荐位置</label>
+      <select id="dailyLoc">
+        ${[["深圳", "深圳"], ["东莞", "东莞"], ["", "全部位置"]].map(([v, t]) => `<option value="${esc(v)}"${v === loc ? " selected" : ""}>${t}</option>`).join("")}
+      </select>
+      <span class="hint">仅从「在穿」、非不宜色的单品里推荐</span>
+      <button class="btn small" id="btnDailyShuffle" style="margin-left:auto">换一批搭配</button>
+    </div>
+    <div class="q-section">
+      <h4>${isToday ? "今日" : "当日"}吉色单品（${luckyItems.length} 件）</h4>
+      ${itemHtml}
+    </div>
+    <div class="q-section">
+      <h4>推荐搭配</h4>
+      ${outfitHtml}
+    </div>
+    ${tips.length ? `<div class="q-section"><h4>温馨提示</h4>${tips.join("")}</div>` : ""}
+  `;
+}
+
+function updateColorWxHint() {
+  const el = $("#colorWxHint");
+  if (!el) return;
+  const raw = $("#fColor").value.trim();
+  if (!raw) {
+    el.textContent = "五行参考：白金银→金 · 绿青碧→木 · 蓝黑灰→水 · 红橙粉→火 · 黄米棕→土";
+    return;
+  }
+  const els = colorElements(raw);
+  if (!els.length) {
+    el.textContent = "没识别出五行颜色，可换成 白/黑/蓝/绿/红/粉/黄/棕/卡其 等常见色名";
+    return;
+  }
+  const g = getDailyGuide();
+  const tags = [];
+  if (els.includes(g.lucky)) tags.push("今日大吉");
+  if (els.includes(g.good)) tags.push("今日次吉");
+  if (els.includes(g.avoid)) tags.push("今日不宜");
+  el.textContent = `五行：${els.join("、")}${tags.length ? " · " + tags.join(" / ") : " · 今日中性"}`;
+}
+
+/* ================= 尺码速览（只读全文） ================= */
+function openQuickView(it) {
+  if (!it) return;
+  state.quickId = it.id;
+  const n = (it.images || []).length;
+  state.quickImg = n ? Math.min(it.coverIndex || 0, n - 1) : 0;
+  renderQuickView();
+  $("#quickModal").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function renderQuickView() {
+  const it = state.items.find((i) => i.id === state.quickId);
+  if (!it) { closeModal("quickModal"); return; }
+  $("#quickTitle").textContent = it.name || "单品速览";
+
+  const imgs = it.images || [];
+  if (state.quickImg >= imgs.length) state.quickImg = 0;
+  const cover = imgs[state.quickImg] || "";
+  const stage = cover
+    ? `<div class="quick-stage" data-qzoom="1" title="点击查看完整大图"><img src="${cover}" alt="${esc(it.name)}"><span class="zoom-hint">⤢ 看完整大图</span></div>`
+    : '<div class="quick-stage"><div class="placeholder">衣</div></div>';
+  const thumbs = imgs.length > 1
+    ? `<div class="quick-thumbs">` + imgs.map((src, i) => `<img src="${src}" data-qimg="${i}" class="${i === state.quickImg ? "on" : ""}" alt="图 ${i + 1}">`).join("") + `</div>`
+    : "";
+
+  const statusCls = it.status === "闲置" ? "retired" : it.status === "待处理" ? "pending" : "";
+  const catLabel = (it.category || "其他") + (it.subcategory ? " · " + it.subcategory : "");
+  const seasons = (it.seasons || []).join("、");
+  const scenes = (it.scenes || []).join("、");
+  const kvPairs = [
+    ["标注尺码", it.size],
+    ["版型", it.fit],
+    ["材质", it.material],
+    ["厚薄", it.thickness],
+    ["适用季节", seasons],
+    ["使用场景", scenes],
+  ].filter(([, v]) => v);
+
+  const ms = (it.measurements || []).filter((m) => m && m.label && m.value !== "");
+  const measureHtml = ms.length
+    ? `<div class="q-measures">` + ms.map((m) => `<div class="cell"><span>${esc(m.label)}</span><b>${esc(m.value)}</b></div>`).join("") + `</div>`
+    : '<div class="q-empty">还没填具体尺寸，点「编辑详情」补充。</div>';
+
+  const buyPairs = [
+    ["购买店铺", it.shop],
+    ["购买日期", it.buyDate],
+  ].filter(([, v]) => v);
+
+  $("#btnQuickMove").textContent = it.location === "东莞" ? "带回深圳" : "移至东莞";
+
+  $("#quickBody").innerHTML = `
+    <div class="quick-body">
+      <div class="quick-media">${stage}${thumbs}</div>
+      <div class="quick-info">
+        <div class="quick-badges">
+          <span class="pill">${esc(catLabel)}</span>
+          ${it.location ? `<span class="pill loc">${esc(it.location)}</span>` : ""}
+          ${it.status ? `<span class="pill status ${statusCls}">${esc(it.status)}</span>` : ""}
+          <span class="pill">${starsHtml(it.rating || 0)}</span>
+        </div>
+        ${it.price != null && it.price !== "" ? `<div class="quick-price">¥${esc(it.price)}<small>${it.shop ? esc(it.shop) : ""}</small></div>` : ""}
+        ${kvPairs.length ? `<div class="q-section"><h4>尺码与参数</h4><div class="q-kv">${kvPairs.map(([k, v]) => `<div><span class="k">${esc(k)}</span>${esc(v)}</div>`).join("")}</div></div>` : ""}
+        <div class="q-section"><h4>具体尺寸</h4>${measureHtml}</div>
+        ${(buyPairs.length || it.link) ? `<div class="q-section"><h4>购买信息</h4><div class="q-kv">${buyPairs.map(([k, v]) => `<div><span class="k">${esc(k)}</span>${esc(v)}</div>`).join("")}</div>${it.link ? `<div style="margin-top:6px"><a class="q-link" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">${esc(it.link)}</a></div>` : ""}</div>` : ""}
+        <div class="q-section"><h4>使用情况</h4><div class="q-kv">
+          <div><span class="k">穿着次数</span>${it.wearCount ? esc(it.wearCount) + " 次" : "还没穿过"}</div>
+          <div><span class="k">上次穿着</span>${it.lastWorn ? esc(it.lastWorn) : "—"}</div>
+          <div><span class="k">单次成本</span>${(() => { const c = costPerWear(it); return c != null ? fmtYuan(c) + `（¥${esc(it.price)} ÷ ${esc(it.wearCount)} 次）` : "—"; })()}</div>
+        </div></div>
+        ${it.note ? `<div class="q-section"><h4>备注</h4><div class="q-note">${esc(it.note)}</div></div>` : ""}
+      </div>
+    </div>`;
+}
+
+/* ================= 尺码对比 ================= */
+function filterScopeText() {
+  const bits = [];
+  const cat = $("#fCategory").value;
+  const sub = $("#fSubcat").value;
+  if (cat) bits.push(cat);
+  if (sub === "__none__") bits.push("未设款式");
+  else if (sub) bits.push(sub);
+  const season = $("#fSeason").value; if (season) bits.push(season + "季");
+  const scene = $("#fScene").value; if (scene) bits.push(scene);
+  const status = $("#fStatus").value; if (status) bits.push(status);
+  const loc = $("#fLocation").value;
+  if (loc) bits.push(loc === "__none__" ? "未设位置" : loc);
+  const kw = $("#searchInput").value.trim(); if (kw) bits.push(`含「${kw}」`);
+  return bits.join(" · ");
+}
+
+function fmtCm(n) {
+  return String(Math.round(n * 10) / 10);
+}
+
+function openCompare() {
+  const list = getFilteredItems();
+  if (list.length < 2) { toast("当前列表不足 2 件，无法对比", true); return; }
+  state.cmpIds = list.map((i) => i.id);
+  renderCompare();
+  $("#cmpModal").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+const SLEEVE_ORDER = ["short", "long", "sleeveless", "mid", "unknown", "other"];
+const SLEEVE_LABELS = {
+  short: "短袖", long: "长袖", sleeveless: "无袖", mid: "中袖 / 七分袖",
+  unknown: "袖型未标注", other: "其他品类",
+};
+
+// 袖型识别：先看款式/名称里的明确字样，再看量体「袖长」，最后按常见款式兜底
+function sleeveOf(it) {
+  const cat = it.category || "";
+  if (!["上装", "外套", "裙装"].includes(cat)) return "other";
+  const text = `${it.subcategory || ""} ${it.name || ""}`;
+  if (/无袖|背心|吊带|马甲/.test(text)) return "sleeveless";
+  if (/七分袖|五分袖|中袖/.test(text)) return "mid";
+  if (/短袖/.test(text)) return "short";
+  if (/长袖/.test(text)) return "long";
+  const m = (it.measurements || []).find((x) => x && x.label === "袖长");
+  const v = m ? parseFloat(m.value) : NaN;
+  if (Number.isFinite(v)) return v <= 30 ? "short" : v >= 46 ? "long" : "mid";
+  const sub = it.subcategory || "";
+  if (["卫衣", "针织衫/毛衣", "夹克", "大衣", "风衣", "西装外套", "羽绒服", "开衫"].includes(sub)) return "long";
+  return "unknown";
+}
+
+function renderCompare() {
+  const items = (state.cmpIds || []).map((id) => state.items.find((i) => i.id === id)).filter(Boolean);
+  if (items.length < 2) { closeModal("cmpModal"); return; }
+  const scope = filterScopeText();
+  $("#cmpScope").textContent = (scope || "当前全部单品") + ` · 共 ${items.length} 件`;
+
+  // 列顺序：先按当前大类模板，其余按出现频次降序、再按首次出现
+  const cat = $("#fCategory").value;
+  const order = [];
+  const seen = new Set();
+  (MEASURE_PRESETS[cat] || []).forEach((l) => { if (!seen.has(l)) { seen.add(l); order.push(l); } });
+  const freq = new Map();
+  const first = new Map();
+  items.forEach((it, idx) => (it.measurements || []).forEach((m, mi) => {
+    if (!m || !m.label || m.value === "" || m.value == null) return;
+    if (seen.has(m.label)) return;
+    freq.set(m.label, (freq.get(m.label) || 0) + 1);
+    if (!first.has(m.label)) first.set(m.label, idx * 1000 + mi);
+  }));
+  Array.from(freq.keys())
+    .sort((a, b) => (freq.get(b) - freq.get(a)) || (first.get(a) - first.get(b)))
+    .forEach((l) => { if (!seen.has(l)) { seen.add(l); order.push(l); } });
+
+  // 只保留至少一件有值的尺寸列
+  const labels = order.filter((l) => items.some((it) => (it.measurements || []).some((m) => m && m.label === l && String(m.value).trim() !== "")));
+  const withM = items.filter((it) => (it.measurements || []).some((m) => m && m.label && String(m.value).trim() !== "")).length;
+  const colSpan = 2 + labels.length + 1;
+
+  const head = `<tr><th class="name">单品</th><th>尺码</th>`
+    + labels.map((l) => `<th class="num">${esc(l)}</th>`).join("")
+    + `<th class="num">价格</th></tr>`;
+
+  const rowOf = (it) => {
+    const map = new Map((it.measurements || []).filter((m) => m && m.label).map((m) => [m.label, String(m.value).trim()]));
+    const cells = labels.map((l) => {
+      const v = map.get(l);
+      return v ? `<td class="num">${esc(v)}</td>` : '<td class="num cmp-empty">—</td>';
+    }).join("");
+    const brand = it.brand ? `<small>${esc(it.brand)}</small>` : "";
+    const price = it.price != null && it.price !== "" ? `¥${esc(it.price)}` : '<span class="cmp-empty">—</span>';
+    const size = it.size ? esc(it.size) : '<span class="cmp-empty">—</span>';
+    return `<tr>
+      <td class="name"><button type="button" class="cmp-link" data-cmp-id="${esc(it.id)}">${esc(it.name || "未命名")}</button>${brand}</td>
+      <td>${size}</td>${cells}<td class="num">${price}</td>
+    </tr>`;
+  };
+
+  const avgRow = (groupItems) => {
+    const avgCells = labels.map((l) => {
+      const nums = groupItems.map((it) => {
+        const m = (it.measurements || []).find((x) => x && x.label === l);
+        return m ? parseFloat(m.value) : NaN;
+      }).filter((n) => Number.isFinite(n));
+      if (!nums.length) return '<td class="num cmp-empty">—</td>';
+      const avg = nums.reduce((s, n) => s + n, 0) / nums.length;
+      const min = Math.min(...nums), max = Math.max(...nums);
+      const range = min === max ? fmtCm(min) : `${fmtCm(min)}–${fmtCm(max)}`;
+      return `<td class="num avg"><b>${fmtCm(avg)}</b><small>${range}</small></td>`;
+    }).join("");
+    return `<tr class="cmp-avg"><td class="name">平均</td><td></td>${avgCells}<td></td></tr>`;
+  };
+
+  // 袖型分组：只在上装/外套/裙装里识别出的袖型至少有 1 件时才提供
+  const sleeveMap = new Map(items.map((it) => [it.id, sleeveOf(it)]));
+  const hasSleeve = items.some((it) => {
+    const k = sleeveMap.get(it.id);
+    return k !== "other" && k !== "unknown";
+  });
+  const grouped = hasSleeve && state.cmpGroupSleeve !== false;
+
+  let bodyRows = "";
+  if (grouped) {
+    const buckets = new Map();
+    items.forEach((it) => {
+      const k = sleeveMap.get(it.id) || "other";
+      if (!buckets.has(k)) buckets.set(k, []);
+      buckets.get(k).push(it);
+    });
+    SLEEVE_ORDER.forEach((k) => {
+      const list = buckets.get(k);
+      if (!list || !list.length) return;
+      const hint = list.length > 1 ? "平均只算本组" : "仅 1 件";
+      bodyRows += `<tr class="cmp-group"><td colspan="${colSpan}">${SLEEVE_LABELS[k]}<span>${list.length} 件 · ${hint}</span></td></tr>`;
+      bodyRows += list.map(rowOf).join("");
+      if (labels.length) bodyRows += avgRow(list);
+    });
+  } else {
+    bodyRows = items.map(rowOf).join("");
+  }
+
+  const note = labels.length
+    ? `${withM} / ${items.length} 件填了尺寸；「平均」下方是区间。${grouped ? "已按袖型分组，每组单独计算平均。" : ""}`
+    : `这些单品都还没填具体尺寸，这里只能对比尺码和价格。${grouped ? "已按袖型分组。" : ""}`;
+
+  const tools = hasSleeve
+    ? `<div class="cmp-tools">
+        <label class="cmp-check"><input type="checkbox" id="cmpGroupSleeve"${state.cmpGroupSleeve !== false ? " checked" : ""}> 按袖型分组（长袖 / 短袖 / 无袖）</label>
+        <span class="hint">袖型优先按款式名识别，其次参考「袖长」尺寸（≤30 短袖，≥46 长袖），判不出的归入未标注</span>
+      </div>`
+    : "";
+
+  $("#cmpBody").innerHTML = `<div class="cmp-top">${tools}<p class="cmp-note">${note}</p></div>`
+    + `<div class="cmp-wrap"><table class="cmp-table"><thead>${head}</thead><tbody>${bodyRows}</tbody></table></div>`;
 }
 
 /* ================= 表单 ================= */
@@ -896,6 +1914,35 @@ function fillSelect(sel, options, { placeholder, includeEmpty } = {}) {
   sel.innerHTML = html;
 }
 
+function fillSubcatSelect(sel, cat, { placeholder = "未选择", value = "" } = {}) {
+  const list = cat ? (SUBCATS[cat] || []) : [];
+  sel.innerHTML = `<option value="">${esc(placeholder)}</option>`
+    + list.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  sel.value = list.includes(value) ? value : "";
+}
+
+// 顶部筛选的款式下拉：未选大类时按大类分组展示全部款式，选了大类只展示该大类的款式
+function buildFilterSubcats() {
+  const sel = $("#fSubcat");
+  const cat = $("#fCategory").value;
+  const prev = sel.value;
+  const noneOpt = '<option value="__none__">（未设置款式）</option>';
+  if (cat) {
+    fillSubcatSelect(sel, cat, { placeholder: "全部款式", value: prev });
+    sel.insertAdjacentHTML("beforeend", noneOpt);
+    if (prev === "__none__") sel.value = "__none__";
+  } else {
+    let html = '<option value="">全部款式</option>' + noneOpt;
+    CATEGORIES.forEach((c) => {
+      const subs = SUBCATS[c] || [];
+      if (!subs.length) return;
+      html += `<optgroup label="${esc(c)}">` + subs.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("") + "</optgroup>";
+    });
+    sel.innerHTML = html;
+    sel.value = Array.from(sel.options).some((o) => o.value === prev) ? prev : "";
+  }
+}
+
 function initSelects() {
   fillSelect($("#fCategory"), CATEGORIES, { placeholder: "全部类别" });
   fillSelect($("#fSeason"), SEASONS, { placeholder: "全部季节" });
@@ -904,13 +1951,32 @@ function initSelects() {
 
   fillSelect($("#fCat"), CATEGORIES);
   fillSelect($("#fStatusSel"), STATUSES);
+  fillSelect($("#fLoc"), LOCATIONS, { placeholder: "未选择" });
+  $("#fLocation").innerHTML = '<option value="">全部位置</option>'
+    + LOCATIONS.map((l) => `<option value="${esc(l)}">${esc(l)}</option>`).join("")
+    + '<option value="__none__">未设置位置</option>';
   fillSelect($("#fFit"), FITS, { placeholder: "未选择" });
   fillSelect($("#fThick"), THICKS, { placeholder: "未选择" });
+  buildFilterSubcats();
+  fillSubcatSelect($("#fSubcatSel"), $("#fCat").value, { placeholder: "未选择" });
 
   $("#chipsSeason").innerHTML = SEASONS.map((s) => `<button type="button" class="chip" data-season="${esc(s)}">${esc(s)}</button>`).join("");
   $("#chipsScene").innerHTML = SCENES.map((s) => `<button type="button" class="chip" data-scene="${esc(s)}">${esc(s)}</button>`).join("");
   $("#starInput").innerHTML = [1, 2, 3, 4, 5].map((n) => `<button type="button" data-star="${n}">★</button>`).join("")
     + '<button type="button" class="clear-star" data-star="0">清零</button>';
+
+  // 批量编辑弹窗
+  fillSelect($("#bCat"), CATEGORIES, { placeholder: "不修改" });
+  fillSelect($("#bStatus"), STATUSES, { placeholder: "不修改" });
+  $("#bLoc").innerHTML = '<option value="">不修改</option>'
+    + LOCATIONS.map((l) => `<option value="${esc(l)}">${esc(l)}</option>`).join("")
+    + '<option value="__clear__">清空位置</option>';
+  const batchModes = [["", "不修改"], ["set", "替换为所选"], ["add", "追加所选"], ["clear", "清空"]];
+  $("#bSeasonMode").innerHTML = batchModes.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+  $("#bSceneMode").innerHTML = batchModes.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+  $("#bSeasonChips").innerHTML = SEASONS.map((s) => `<button type="button" class="chip" data-bseason="${esc(s)}">${esc(s)}</button>`).join("");
+  $("#bSceneChips").innerHTML = SCENES.map((s) => `<button type="button" class="chip" data-bscene="${esc(s)}">${esc(s)}</button>`).join("");
+  rebuildBatchSubcats();
 }
 
 function refreshChips() {
@@ -965,8 +2031,33 @@ function migrateMeasuresOnCategoryChange() {
   });
 }
 
+// 输入记忆：从已有单品收集品牌/店铺，并给颜色、材质补一份常用项
+const COLOR_SUGGEST = ["黑", "白", "灰", "米白", "杏色", "卡其", "藏青", "蓝", "浅蓝", "牛仔蓝", "棕", "咖", "军绿", "红", "粉", "紫", "黄", "橙"];
+const MATERIAL_SUGGEST = ["100% 棉", "棉混纺", "莫代尔", "亚麻", "羊毛", "羊绒", "针织", "牛仔", "真丝", "涤纶", "锦纶", "皮革", "羽绒"];
+
+function fillDatalist(id, values) {
+  const dl = document.getElementById(id);
+  if (dl) dl.innerHTML = values.map((v) => `<option value="${esc(v)}"></option>`).join("");
+}
+
+function refreshInputSuggestions() {
+  const existing = (key) => Array.from(new Set(
+    state.items.map((i) => String(i[key] || "").trim()).filter(Boolean)
+  ));
+  const merge = (presets, current) => {
+    const seen = new Set(presets.map((s) => s.toLowerCase()));
+    return presets.concat(current.filter((v) => !seen.has(v.toLowerCase())));
+  };
+  const uniq = (key) => existing(key).sort((a, b) => a.localeCompare(b, "zh-CN"));
+  fillDatalist("dlBrand", uniq("brand"));
+  fillDatalist("dlShop", uniq("shop"));
+  fillDatalist("dlColor", merge(COLOR_SUGGEST, uniq("color")));
+  fillDatalist("dlMaterial", merge(MATERIAL_SUGGEST, uniq("material")));
+}
+
 function openEditor(item) {
   state.editingId = item ? item.id : null;
+  refreshInputSuggestions();
   state.formImages = item && item.images ? [...item.images] : [];
   state.coverIndex = item && item.coverIndex ? item.coverIndex : 0;
   if (state.coverIndex >= state.formImages.length) state.coverIndex = 0;
@@ -988,9 +2079,15 @@ function openEditor(item) {
 
   $("#fName").value = item ? item.name || "" : "";
   $("#fCat").value = item ? item.category || CATEGORIES[0] : CATEGORIES[0];
+  fillSubcatSelect($("#fSubcatSel"), $("#fCat").value, {
+    placeholder: "未选择",
+    value: item ? item.subcategory || "" : "",
+  });
   $("#fColor").value = item ? item.color || "" : "";
+  updateColorWxHint();
   $("#fBrand").value = item ? item.brand || "" : "";
   $("#fStatusSel").value = item ? item.status || "在穿" : "在穿";
+  $("#fLoc").value = item ? item.location || "" : "深圳";
   $("#fPrice").value = item && item.price != null ? item.price : "";
   $("#fBuyDate").value = item ? item.buyDate || "" : "";
   $("#fShop").value = item ? item.shop || "" : "";
@@ -1046,9 +2143,11 @@ async function saveEditor() {
     id: old ? old.id : uid(),
     name,
     category: $("#fCat").value || "其他",
+    subcategory: $("#fSubcatSel").value || "",
     color: $("#fColor").value.trim(),
     brand: $("#fBrand").value.trim(),
     status: $("#fStatusSel").value || "在穿",
+    location: $("#fLoc").value || "",
     price: Number.isFinite(price) && price !== null ? price : null,
     buyDate: $("#fBuyDate").value || "",
     shop: $("#fShop").value.trim(),
@@ -1124,6 +2223,199 @@ async function markWorn(id) {
   }
 }
 
+// 一键在地点间移动：东莞 <-> 深圳
+async function toggleLocation(id) {
+  const it = state.items.find((i) => i.id === id);
+  if (!it) return;
+  const next = it.location === "东莞" ? "深圳" : "东莞";
+  it.location = next;
+  it.updatedAt = Date.now();
+  try {
+    await persistItem(it);
+    markLocalChange();
+    renderAll();
+    toast(`「${it.name}」已移至${next}`);
+  } catch (e) {
+    toast("保存失败：" + e.message, true);
+  }
+}
+
+/* ================= 批量编辑 ================= */
+function updateBatchBar() {
+  const bar = $("#batchBar");
+  if (!bar) return;
+  bar.hidden = !state.batchMode;
+  const n = state.batchSelected.size;
+  $("#batchCount").textContent = `已选 ${n} 件`;
+  $("#btnBatchApply").textContent = `应用到 ${n} 件`;
+  $("#btnBatchEdit").disabled = n === 0;
+  $("#btnBatchDel").disabled = n === 0;
+  $("#btnBatchAll").disabled = getFilteredItems().length === 0;
+  const tb = $("#btnBatch");
+  if (tb) {
+    tb.classList.toggle("active", state.batchMode);
+    tb.textContent = state.batchMode ? "退出批量" : "批量编辑";
+  }
+}
+
+function enterBatch() {
+  state.batchMode = true;
+  state.batchSelected = new Set();
+  document.body.classList.add("batch-on");
+  renderGrid();
+  updateBatchBar();
+  if (!state.items.length) toast("衣橱还是空的，先添加单品吧", true);
+}
+
+function exitBatch() {
+  state.batchMode = false;
+  state.batchSelected = new Set();
+  document.body.classList.remove("batch-on");
+  renderGrid();
+  updateBatchBar();
+}
+
+function toggleBatchSelect(id) {
+  if (state.batchSelected.has(id)) state.batchSelected.delete(id);
+  else state.batchSelected.add(id);
+  const card = $$("#grid .card").find((c) => c.dataset.id === id);
+  if (card) card.classList.toggle("selected", state.batchSelected.has(id));
+  updateBatchBar();
+}
+
+function batchSelectAllVisible() {
+  getFilteredItems().forEach((it) => state.batchSelected.add(it.id));
+  renderGrid();
+  updateBatchBar();
+}
+
+function rebuildBatchSubcats() {
+  const sel = $("#bSubcat");
+  if (!sel) return;
+  const cat = $("#bCat").value;
+  let html = '<option value="">不修改</option><option value="__clear__">清空款式</option>';
+  if (cat) {
+    html += (SUBCATS[cat] || []).map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  } else {
+    CATEGORIES.forEach((c) => {
+      const subs = SUBCATS[c] || [];
+      if (!subs.length) return;
+      html += `<optgroup label="${esc(c)}">` + subs.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("") + "</optgroup>";
+    });
+  }
+  sel.innerHTML = html;
+  sel.value = "";
+}
+
+function refreshBatchChips() {
+  const sMode = $("#bSeasonMode").value;
+  const cMode = $("#bSceneMode").value;
+  $("#bSeasonChips").classList.toggle("hidden", sMode !== "set" && sMode !== "add");
+  $("#bSceneChips").classList.toggle("hidden", cMode !== "set" && cMode !== "add");
+  $$("#bSeasonChips .chip").forEach((b) => b.classList.toggle("active", state.batchSeasons.has(b.dataset.bseason)));
+  $$("#bSceneChips .chip").forEach((b) => b.classList.toggle("active", state.batchScenes.has(b.dataset.bscene)));
+}
+
+function openBatchModal() {
+  const n = state.batchSelected.size;
+  if (!n) { toast("请先勾选要修改的单品", true); return; }
+  $("#bCat").value = "";
+  rebuildBatchSubcats();
+  $("#bStatus").value = "";
+  $("#bLoc").value = "";
+  $("#bSeasonMode").value = "";
+  $("#bSceneMode").value = "";
+  state.batchSeasons = new Set();
+  state.batchScenes = new Set();
+  refreshBatchChips();
+  $("#batchTitle").textContent = `批量编辑（已选 ${n} 件）`;
+  $("#btnBatchApply").textContent = `应用到 ${n} 件`;
+  $("#batchModal").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+async function applyBatchEdit() {
+  const ids = Array.from(state.batchSelected);
+  if (!ids.length) { toast("请先勾选要修改的单品", true); return; }
+  const cat = $("#bCat").value;
+  const subRaw = $("#bSubcat").value;
+  const status = $("#bStatus").value;
+  const loc = $("#bLoc").value;
+  const sMode = $("#bSeasonMode").value;
+  const cMode = $("#bSceneMode").value;
+  const sPick = SEASONS.filter((s) => state.batchSeasons.has(s));
+  const cPick = SCENES.filter((s) => state.batchScenes.has(s));
+
+  if (!cat && !subRaw && !status && !loc && !sMode && !cMode) {
+    toast("还没有选择要修改的项目", true); return;
+  }
+  if ((sMode === "set" || sMode === "add") && !sPick.length) { toast("请选择要设置的季节", true); return; }
+  if ((cMode === "set" || cMode === "add") && !cPick.length) { toast("请选择要设置的场景", true); return; }
+
+  const del = new Set(ids);
+  const now = Date.now();
+  const changed = [];
+  state.items.forEach((it) => {
+    if (!del.has(it.id)) return;
+    if (cat) {
+      it.category = cat;
+      if (it.subcategory && !(SUBCATS[cat] || []).includes(it.subcategory)) it.subcategory = "";
+    }
+    if (subRaw === "__clear__") it.subcategory = "";
+    else if (subRaw) {
+      const parent = CATEGORIES.find((c) => (SUBCATS[c] || []).includes(subRaw));
+      it.subcategory = subRaw;
+      if (parent) it.category = parent;
+    }
+    if (status) it.status = status;
+    if (loc === "__clear__") it.location = "";
+    else if (loc) it.location = loc;
+    if (sMode === "clear") it.seasons = [];
+    else if (sMode === "set") it.seasons = sPick.slice();
+    else if (sMode === "add") it.seasons = SEASONS.filter((s) => (it.seasons || []).includes(s) || sPick.includes(s));
+    if (cMode === "clear") it.scenes = [];
+    else if (cMode === "set") it.scenes = cPick.slice();
+    else if (cMode === "add") it.scenes = SCENES.filter((s) => (it.scenes || []).includes(s) || cPick.includes(s));
+    it.updatedAt = now;
+    changed.push(it);
+  });
+
+  try {
+    for (const it of changed) await persistItem(it);
+    markLocalChange();
+    closeModal("batchModal");
+    renderAll();
+    updateBatchBar();
+    toast(`已批量更新 ${changed.length} 件`);
+  } catch (e) {
+    console.error(e);
+    toast("批量保存失败：" + e.message, true);
+  }
+}
+
+async function batchDelete() {
+  const ids = Array.from(state.batchSelected);
+  if (!ids.length) { toast("请先勾选要删除的单品", true); return; }
+  const ok = await confirmDialog("批量删除", `确定删除选中的 ${ids.length} 件单品吗？删除后无法恢复。`, "删除", true);
+  if (!ok) return;
+  const del = new Set(ids);
+  const ts = Date.now();
+  state.items = state.items.filter((i) => !del.has(i.id));
+  state.tombstones = (state.tombstones || []).filter((t) => !del.has(t.id)).concat(ids.map((id) => ({ id, updatedAt: ts })));
+  saveTomb();
+  try {
+    for (const id of ids) await removeItem(id);
+    state.batchSelected = new Set();
+    markLocalChange();
+    renderAll();
+    updateBatchBar();
+    toast(`已删除 ${ids.length} 件`);
+  } catch (e) {
+    console.error(e);
+    toast("删除失败：" + e.message, true);
+  }
+}
+
 /* ================= 通用确认弹窗 ================= */
 function confirmDialog(title, message, okText = "确定", danger = false) {
   return new Promise((resolve) => {
@@ -1164,13 +2456,17 @@ function buildPayload() {
 
 function normalizeItem(raw) {
   if (!raw || typeof raw !== "object" || !raw.name) return null;
+  const cat = CATEGORIES.includes(raw.category) ? raw.category : "其他";
+  const subs = SUBCATS[cat] || [];
   return {
     id: raw.id || uid(),
     name: String(raw.name),
-    category: CATEGORIES.includes(raw.category) ? raw.category : "其他",
+    category: cat,
+    subcategory: subs.includes(raw.subcategory) ? raw.subcategory : "",
     color: raw.color || "",
     brand: raw.brand || "",
     status: STATUSES.includes(raw.status) ? raw.status : "在穿",
+    location: LOCATIONS.includes(raw.location) ? raw.location : "",
     price: typeof raw.price === "number" ? raw.price : null,
     buyDate: raw.buyDate || "",
     shop: raw.shop || "",
@@ -1669,40 +2965,164 @@ function bindEvents() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       const open = $$(".modal:not([hidden])");
-      if (open.length) closeModal(open[open.length - 1].id);
+      if (open.length) { closeModal(open[open.length - 1].id); return; }
+      if (state.batchMode) exitBatch();
     }
   });
-  // 点遮罩关闭
+  // 点遮罩关闭（编辑弹窗除外：填了很多内容误点空白不应丢失，只能「保存」或「取消」）
   $$(".modal").forEach((m) => {
-    m.addEventListener("mousedown", (e) => { if (e.target === m) closeModal(m.id); });
+    m.addEventListener("mousedown", (e) => {
+      if (e.target !== m) return;
+      if (m.id === "editorModal") { toast("编辑中，请点「保存」或「取消」关闭", true); return; }
+      closeModal(m.id);
+    });
   });
+
+  // 今日五行穿搭
+  $("#dailyStrip").addEventListener("click", openDailyModal);
+  $("#dailyStrip").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDailyModal(); }
+  });
+  $("#dailyBody").addEventListener("click", (e) => {
+    if (e.target.closest("#btnDailyShuffle")) {
+      state.dailySeed += 1;
+      renderDailyView();
+      return;
+    }
+    if (e.target.closest("#btnDailyToday")) {
+      state.dailyDate = null;
+      state.dailySeed = 0;
+      renderDailyView();
+      return;
+    }
+    const row = e.target.closest("[data-daily-item]");
+    if (row) {
+      const it = state.items.find((i) => i.id === row.dataset.dailyItem);
+      if (it) { closeModal("dailyModal"); openQuickView(it); }
+    }
+  });
+  $("#dailyBody").addEventListener("change", (e) => {
+    if (e.target.id === "dailyLoc") {
+      state.dailyLoc = e.target.value;
+      state.dailySeed = 0;
+      renderDailyView();
+    }
+    if (e.target.id === "dailyDate") {
+      const v = e.target.value;
+      state.dailyDate = !v || v === todayStr() ? null : v;
+      state.dailySeed = 0;
+      renderDailyView();
+    }
+  });
+  $("#fColor").addEventListener("input", updateColorWxHint);
 
   // 筛选
   $("#searchInput").addEventListener("input", renderGrid);
-  ["#fCategory", "#fSeason", "#fScene", "#fStatus", "#sortBy"].forEach((s) => {
+  ["#fCategory", "#fSubcat", "#fSeason", "#fScene", "#fStatus", "#fLocation", "#sortBy"].forEach((s) => {
     $(s).addEventListener("change", () => {
-      if (s !== "#sortBy") $(s).classList.toggle("active", !!$(s).value);
+      if (s === "#fCategory") buildFilterSubcats();
+      if (s !== "#sortBy") {
+        $(s).classList.toggle("active", !!$(s).value);
+        if (s === "#fCategory") $("#fSubcat").classList.toggle("active", !!$("#fSubcat").value);
+      }
       renderGrid();
     });
   });
   $("#btnClearFilters").addEventListener("click", () => {
-    ["#fCategory", "#fSeason", "#fScene", "#fStatus"].forEach((s) => {
+    ["#fCategory", "#fSubcat", "#fSeason", "#fScene", "#fStatus", "#fLocation"].forEach((s) => {
       $(s).value = "";
       $(s).classList.remove("active");
     });
+    buildFilterSubcats();
     $("#searchInput").value = "";
     renderGrid();
   });
 
-  // 卡片
+  // 卡片：点击打开速览（只读）；批量模式下点击切换勾选
   $("#grid").addEventListener("click", (e) => {
+    const card = e.target.closest(".card");
+    if (!card) return;
+    if (state.batchMode) { toggleBatchSelect(card.dataset.id); return; }
     const worn = e.target.closest("[data-worn]");
     if (worn) { e.stopPropagation(); markWorn(worn.dataset.worn); return; }
-    const card = e.target.closest(".card");
-    if (card) {
-      const it = state.items.find((i) => i.id === card.dataset.id);
-      if (it) openEditor(it);
+    const it = state.items.find((i) => i.id === card.dataset.id);
+    if (it) openQuickView(it);
+  });
+
+  // 尺码对比
+  $("#btnCompare").addEventListener("click", openCompare);
+  $("#cmpBody").addEventListener("click", (e) => {
+    const link = e.target.closest("[data-cmp-id]");
+    if (!link) return;
+    const it = state.items.find((i) => i.id === link.dataset.cmpId);
+    closeModal("cmpModal");
+    if (it) openQuickView(it);
+  });
+  $("#cmpBody").addEventListener("change", (e) => {
+    if (e.target.id === "cmpGroupSleeve") {
+      state.cmpGroupSleeve = e.target.checked;
+      renderCompare();
     }
+  });
+
+  // 批量编辑
+  $("#btnBatch").addEventListener("click", () => (state.batchMode ? exitBatch() : enterBatch()));
+  $("#btnBatchAll").addEventListener("click", batchSelectAllVisible);
+  $("#btnBatchEdit").addEventListener("click", openBatchModal);
+  $("#btnBatchDel").addEventListener("click", batchDelete);
+  $("#btnBatchExit").addEventListener("click", exitBatch);
+  $("#bCat").addEventListener("change", rebuildBatchSubcats);
+  $("#bSeasonMode").addEventListener("change", refreshBatchChips);
+  $("#bSceneMode").addEventListener("change", refreshBatchChips);
+  $("#bSeasonChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-bseason]");
+    if (!b) return;
+    const v = b.dataset.bseason;
+    state.batchSeasons.has(v) ? state.batchSeasons.delete(v) : state.batchSeasons.add(v);
+    refreshBatchChips();
+  });
+  $("#bSceneChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-bscene]");
+    if (!b) return;
+    const v = b.dataset.bscene;
+    state.batchScenes.has(v) ? state.batchScenes.delete(v) : state.batchScenes.add(v);
+    refreshBatchChips();
+  });
+  $("#btnBatchApply").addEventListener("click", applyBatchEdit);
+
+  // 速览弹窗
+  $("#quickBody").addEventListener("click", (e) => {
+    const th = e.target.closest("[data-qimg]");
+    if (th) {
+      state.quickImg = Number(th.dataset.qimg);
+      renderQuickView();
+      return;
+    }
+    const zoom = e.target.closest("[data-qzoom]");
+    if (zoom) {
+      const it = state.items.find((i) => i.id === state.quickId);
+      const src = it && (it.images || [])[state.quickImg];
+      if (src) {
+        $("#viewerImg").src = src;
+        $("#imgViewer").hidden = false;
+        document.body.style.overflow = "hidden";
+      }
+    }
+  });
+  $("#btnQuickWorn").addEventListener("click", async () => {
+    if (!state.quickId) return;
+    await markWorn(state.quickId);
+    renderQuickView();
+  });
+  $("#btnQuickMove").addEventListener("click", async () => {
+    if (!state.quickId) return;
+    await toggleLocation(state.quickId);
+    renderQuickView();
+  });
+  $("#btnQuickEdit").addEventListener("click", () => {
+    const it = state.items.find((i) => i.id === state.quickId);
+    closeModal("quickModal");
+    if (it) openEditor(it);
   });
 
   // 图片上传
@@ -1776,6 +3196,7 @@ function bindEvents() {
 
   // 尺寸明细
   $("#fCat").addEventListener("change", () => {
+    fillSubcatSelect($("#fSubcatSel"), $("#fCat").value, { placeholder: "未选择" });
     migrateMeasuresOnCategoryChange();
     renderMeasures();
   });
