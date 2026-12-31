@@ -85,13 +85,20 @@
   main{max-width:1180px; margin:0 auto; padding:24px}
 
   /* stats */
-  .stats{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px}
+  .stats{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; margin-bottom:18px}
   .stat{
-    flex:1 1 150px; background:var(--panel); border:1px solid var(--line);
-    border-radius:12px; padding:12px 16px;
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:12px; padding:12px 16px; min-width:0;
+  }
+  @media (max-width:640px){
+    .stats{grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px}
+    .stat{padding:10px 12px}
   }
   .stat b{display:block; font-family:Georgia,"Songti SC",serif; font-size:26px; font-weight:600; line-height:1.2}
   .stat span{color:var(--muted); font-size:12px}
+  .stat.clickable{text-align:left; font:inherit; color:inherit; cursor:pointer; transition:border-color .15s}
+  .stat.clickable:hover{border-color:#cfc5b4}
+  .stat.clickable:hover span{color:var(--accent)}
 
   /* filters */
   .toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:18px}
@@ -141,6 +148,20 @@
   .cmp-table tfoot td{background:#fbf8f3; border-top:1px solid var(--line); border-bottom:none}
   .cmp-table td.avg b{font-weight:600}
   .cmp-table td.avg small{display:block; font-size:10px; color:var(--muted); font-weight:400}
+  .cmp-targets{border:1px solid var(--line); border-radius:12px; background:#fdfbf7; padding:10px 12px; display:flex; flex-direction:column; gap:8px}
+  .cmp-targets-head{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; font-size:12px}
+  .cmp-targets-head b{font-size:13px; white-space:nowrap}
+  .cmp-targets-head .hint{color:var(--muted)}
+  .cmp-target-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:8px}
+  .cmp-target-field{display:flex; flex-direction:column; gap:3px; min-width:0}
+  .cmp-target-field span{font-size:11px; color:var(--muted)}
+  .cmp-target-field input{width:100%; padding:6px 8px; border-radius:8px; border:1px solid var(--line); background:#fff; font:inherit; font-size:13px}
+  .cmp-target-field input:focus{outline:none; border-color:var(--accent)}
+  .cmp-table th.num small{display:block; font-size:10px; font-weight:400; color:#a3612d; margin-top:1px}
+  .cmp-diff{display:block; font-size:10px; font-weight:600; margin-top:1px; line-height:1.2}
+  .cmp-diff.up{color:#3b6ea8}
+  .cmp-diff.down{color:#b3623a}
+  .cmp-diff.zero{color:#3d6b45}
 
   /* 批量编辑 */
   body.batch-on main{padding-bottom:100px}
@@ -351,7 +372,11 @@
     background-repeat:no-repeat; background-position:right 11px center;
   }
   .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--accent); background:#fff}
+  .secret-input{-webkit-text-security:disc; text-security:disc}
   .field textarea{resize:vertical; min-height:70px}
+  .color-row{display:flex; gap:6px}
+  .color-row input{flex:1; min-width:0}
+  .color-row select{flex:0 0 auto; width:102px; padding-left:10px}
 
   /* chips */
   .chips{display:flex; flex-wrap:wrap; gap:8px}
@@ -509,6 +534,7 @@
   .tier.t1{background:#fbe9e1; color:#a3451f; border-color:#f0cfbd}
   .tier.t2{background:#eaf1ea; color:#3d6b45; border-color:#cfe0d2}
   .tier.t3{background:var(--soft); color:#786f60}
+  .tier.t4{background:#f0ebe1; color:var(--muted)}
   .tier.t0{background:var(--soft); color:var(--muted)}
   .d-outfits{display:flex; flex-direction:column; gap:10px}
   .d-outfit{border:1px solid var(--line); border-radius:12px; background:var(--panel); padding:10px 12px}
@@ -525,6 +551,128 @@
   }
   .d-piece .pn{font-size:12px; max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .d-piece .tier{margin-left:0}
+  .outfit-log-btn{margin-left:auto; white-space:nowrap}
+  .log-list{display:flex; flex-direction:column; gap:7px}
+  .log-row{
+    display:flex; align-items:center; gap:8px; padding:7px 9px; border:1px solid var(--line);
+    border-radius:10px; background:var(--panel); min-width:0;
+  }
+  .log-row.current{border-color:#d9b98f; background:#fffaf2}
+  .log-date{
+    border:none; background:none; padding:0; font:inherit; font-size:12px; font-weight:600; color:var(--ink);
+    cursor:pointer; white-space:nowrap; flex:none; text-decoration:underline; text-decoration-color:#d8c8b0; text-underline-offset:2px;
+  }
+  .log-date:hover{color:var(--accent)}
+  .log-names{font-size:12px; color:var(--muted); min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .log-item{border:none; background:none; padding:0; font:inherit; font-size:12px; color:var(--ink); cursor:pointer}
+  .log-item:hover{color:var(--accent); text-decoration:underline}
+  .log-del{
+    border:none; background:none; padding:2px 4px; font-size:12px; color:#b7a99a; cursor:pointer;
+    flex:none; border-radius:5px;
+  }
+  .log-del:hover{color:#b3402f; background:#fbeee9}
+  .idle-strip{
+    margin-bottom:18px; padding:11px 14px; border:1px solid #efe0cc; border-radius:12px;
+    background:#fffaf2; display:flex; flex-direction:column; gap:8px;
+  }
+  .idle-strip[hidden]{display:none}
+  .idle-head{font-size:12px; color:var(--muted); display:flex; gap:6px; align-items:baseline; flex-wrap:wrap}
+  .idle-head b{font-size:13px; color:var(--ink)}
+  .idle-list{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .idle-chip{
+    display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px;
+    border:1px solid var(--line); background:var(--panel); font:inherit; font-size:12px;
+    color:var(--ink); cursor:pointer; max-width:100%;
+  }
+  .idle-chip:hover{border-color:#cfc5b4}
+  .idle-chip em{font-style:normal; font-size:11px; color:#a3612d}
+  .idle-more{font-size:12px; color:var(--muted)}
+  .daily-done{font-style:normal; color:#3d6b45; letter-spacing:0; font-weight:600}
+  .q-section-head{display:flex; align-items:center; gap:8px; margin-bottom:7px}
+  .q-section-head h4{margin:0}
+  .q-section-head .btn{margin-left:auto}
+  /* ===== 穿搭日历 ===== */
+  .cal-bar{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .cal-month{font-family:Georgia,"Songti SC",serif; font-size:16px; font-weight:600; min-width:92px; text-align:center}
+  .cal-stat{font-size:12px; color:var(--muted); margin-left:auto}
+  .cal-weeks{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px}
+  .cal-wk{font-size:11px; color:var(--muted); text-align:center; padding:2px 0}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px}
+  .cal-cell{
+    min-height:50px; padding:5px 2px 4px; border:1px solid var(--line); border-radius:9px;
+    background:var(--panel); display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:3px;
+    font:inherit; font-size:12px; color:var(--ink); cursor:pointer; min-width:0;
+  }
+  .cal-cell:hover{border-color:#cfc5b4}
+  .cal-cell.blank{border:none; background:none; cursor:default; pointer-events:none}
+  .cal-cell .d{line-height:1.2; font-weight:600}
+  .cal-cell.future .d{color:#c9bfae}
+  .cal-cell.today{border-color:#e3c4ad; background:#fffaf4}
+  .cal-cell.today .d{color:var(--accent)}
+  .cal-cell.has-log{background:#fbf6ec; border-color:#e2d3bd}
+  .cal-cell.has-log.today{background:#fff6ea}
+  .cal-cell.sel{outline:2px solid var(--accent); outline-offset:-1px}
+  .cal-cell .thumbs{display:flex; gap:2px; justify-content:center; max-width:100%}
+  .cal-cell .thumbs i{width:9px; height:9px; border-radius:50%; display:inline-block; border:1px solid rgba(0,0,0,.08)}
+  .cal-cell .thumbs i.t1{background:#d98a5c}
+  .cal-cell .thumbs i.t2{background:#84ad8a}
+  .cal-cell .thumbs i.t3{background:#c9bfae}
+  .cal-cell .thumbs i.t4{background:#d6b7b0}
+  .cal-cell .cnt{font-size:10px; color:#8a6a3d; white-space:nowrap; line-height:1}
+  .cal-detail{border:1px solid var(--line); border-radius:12px; background:var(--panel); padding:12px 14px; display:flex; flex-direction:column; gap:10px}
+  .cal-detail-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .cal-detail-head b{font-size:14px}
+  .cal-detail-head .sub{font-size:12px; color:var(--muted)}
+  .cal-items{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px}
+  .cal-item{display:flex; align-items:center; gap:9px; padding:7px 9px; border:1px solid var(--line); border-radius:10px; background:#fdfbf7; cursor:pointer; min-width:0}
+  .cal-item:hover{border-color:#cfc5b4}
+  .cal-item img,.cal-item .ph{width:34px; height:42px; border-radius:6px; object-fit:cover; background:var(--soft); flex:none; display:grid; place-items:center; color:#c2b6a3; font-size:12px}
+  .cal-empty{font-size:12px; color:var(--muted)}
+  .cal-detail-actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .cal-recap{border:1px solid var(--line); border-radius:12px; background:#fbf8f3; padding:10px 12px; display:flex; flex-direction:column; gap:7px}
+  .cal-recap-head{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+  .cal-recap-head b{font-size:13px}
+  .cal-recap-head span{font-size:12px; color:var(--muted)}
+  .cal-recap-cols{display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; font-size:12px; line-height:1.8}
+  .cal-recap-cols .k{display:block; font-size:11px; color:var(--muted); margin-bottom:1px}
+  .cal-recap-item{border:none; background:none; padding:0; font:inherit; font-size:12px; color:var(--ink); cursor:pointer}
+  .cal-recap-item:hover{color:var(--accent); text-decoration:underline}
+  .cal-recap-item em{font-style:normal; color:#a3612d; font-size:11px; margin-left:2px}
+  /* ===== 手动记录穿搭 ===== */
+  .recorded-row{
+    display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px;
+    padding:8px 10px; border:1px dashed #e2d3bd; border-radius:10px; background:#fffaf2;
+  }
+  .recorded-row .btn{margin-left:auto}
+  .pick-tools{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .pick-tools input[type="search"]{
+    flex:1 1 180px; min-width:0; padding:8px 11px; border-radius:9px; border:1px solid var(--line);
+    background:#fdfbf7; font:inherit; font-size:13px; color:var(--ink);
+  }
+  .pick-tools input[type="search"]:focus{outline:none; border-color:var(--accent); background:#fff}
+  .pick-tools select{
+    padding:8px 26px 8px 10px; border-radius:9px; border:1px solid var(--line); background:#fdfbf7;
+    font:inherit; font-size:13px; color:var(--ink); appearance:none; -webkit-appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23867d70' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 9px center;
+  }
+  .pick-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px}
+  .pick-item{
+    display:flex; align-items:center; gap:9px; padding:7px 9px; border:1px solid var(--line);
+    border-radius:10px; background:var(--panel); cursor:pointer; min-width:0; text-align:left;
+    font:inherit; font-size:13px; color:var(--ink);
+  }
+  .pick-item[hidden]{display:none}
+  .pick-item:hover{border-color:#cfc5b4}
+  .pick-item.on{border-color:var(--accent); background:#fff7ef; box-shadow:inset 0 0 0 1px var(--accent)}
+  .pick-item img,.pick-item .ph{width:34px; height:42px; border-radius:6px; object-fit:cover; background:var(--soft); flex:none; display:grid; place-items:center; color:#c2b6a3; font-size:12px}
+  .pick-item .ck{
+    width:18px; height:18px; border-radius:50%; border:1.5px solid #c9bfae; flex:none;
+    display:grid; place-items:center; font-size:11px; color:transparent; background:#fff;
+  }
+  .pick-item.on .ck{background:var(--accent); border-color:var(--accent); color:#fff}
+  .pick-empty{font-size:12px; color:var(--muted)}
+  .pick-empty[hidden]{display:none}
   @media (max-width:640px){
     .daily-strip{gap:8px 12px; padding:10px 12px}
     .daily-sets{gap:8px 12px}
@@ -532,6 +680,16 @@
     .wx-guide{grid-template-columns:1fr}
     .daily-items{grid-template-columns:1fr}
     .d-piece .pn{max-width:96px}
+    .outfit-log-btn{margin-left:0}
+    .cal-weeks,.cal-grid{gap:4px}
+    .cal-cell{min-height:46px; padding:4px 1px 3px; font-size:11px; border-radius:8px}
+    .cal-cell .thumbs i{width:7px; height:7px}
+    .cal-cell .cnt{font-size:9px}
+    .cal-stat{margin-left:0; width:100%}
+    .cal-items{grid-template-columns:1fr}
+    .cal-recap-cols{grid-template-columns:1fr}
+    .pick-list{grid-template-columns:1fr}
+    .cmp-targets-head .hint{width:100%}
   }
 </style>
 </head>
@@ -554,6 +712,7 @@
 <main>
   <section class="daily-strip" id="dailyStrip" role="button" tabindex="0" title="点击查看今日五行穿搭建议"></section>
   <section class="stats" id="statsRow"></section>
+  <section class="idle-strip" id="idleStrip" hidden></section>
 
   <section class="toolbar">
     <select id="fCategory"><option value="">全部类别</option></select>
@@ -564,6 +723,7 @@
     <select id="fLocation"><option value="">全部位置</option></select>
     <button class="btn small hidden" id="btnClearFilters">清除筛选</button>
     <span class="spacer"></span>
+    <button class="btn small" id="btnCalendar" title="打开穿搭日历，查看每天的穿着记录">穿搭日历</button>
     <button class="btn small" id="btnCompare" title="把当前筛选结果并排对比尺寸">尺码对比</button>
     <button class="btn small" id="btnBatch" title="多选后批量修改类别、款式、位置等">批量编辑</button>
     <span class="result-count" id="resultCount"></span>
@@ -619,7 +779,17 @@
           </div>
           <div class="field">
             <label>颜色</label>
-            <input id="fColor" type="text" list="dlColor" placeholder="如：米白 / 雾霾蓝">
+            <div class="color-row">
+              <input id="fColor" type="text" list="dlColor" placeholder="如：米白 / 雾霾蓝">
+              <select id="fWxEl" title="颜色自动识别不准时，可在此手动指定五行">
+                <option value="">自动五行</option>
+                <option value="金">金</option>
+                <option value="木">木</option>
+                <option value="水">水</option>
+                <option value="火">火</option>
+                <option value="土">土</option>
+              </select>
+            </div>
             <div class="field-hint" id="colorWxHint"></div>
           </div>
           <div class="field">
@@ -849,6 +1019,7 @@
           <input type="file" id="importFile" accept="application/json,.json" hidden>
         </div>
         <p class="hint" style="margin-top:10px">导出文件包含全部文字信息和图片（base64），换电脑时导入即可。导入时可选择覆盖或合并。</p>
+        <p class="hint">导出文件可留作离线备份；云端同步时图片会拆到仓库的 <code>images/</code> 目录，<code>wardrobe.json</code> 只存文字，同步更快。</p>
       </section>
 
       <section class="group">
@@ -872,7 +1043,7 @@
           </div>
           <div class="field full">
             <label>Fine-grained PAT（仅授权该仓库 Contents 读写）</label>
-            <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off">
+            <input id="ghToken" type="text" class="secret-input" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-form-type="other">
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px">
@@ -886,6 +1057,7 @@
         </label>
         <div class="sync-log" id="syncLog">未同步。仓库需先有一次提交（例如初始化一个 README）。</div>
         <p class="hint" style="margin-top:10px">Token 仅保存在本机浏览器 localStorage 中。拉取会覆盖本地数据，推送会覆盖远端数据文件，操作前都会二次确认。</p>
+        <p class="hint">图片与文字分开存放：图片以内容哈希命名存在同一仓库的 <code>images/</code> 目录，<code>wardrobe.json</code> 只存路径。首次同步会把已内嵌在 JSON 里的旧图片自动拆出上传，之后每次同步只传改动的文字和新增图片。</p>
       </section>
     </div>
   </div>
@@ -905,6 +1077,45 @@
     <footer class="sheet-foot">
       <span class="hint">按当日地支五行推算，仅供穿搭参考</span>
       <div class="right"><button class="btn" data-close="dailyModal">关闭</button></div>
+    </footer>
+  </div>
+</div>
+
+<!-- ======== 穿搭日历 ======== -->
+<div class="modal" id="calModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <header class="sheet-head">
+      <div>
+        <h2>穿搭日历</h2>
+        <p class="daily-sub" id="calSub"></p>
+      </div>
+      <button class="icon-btn" data-close="calModal">✕</button>
+    </header>
+    <div class="sheet-body" id="calBody"></div>
+    <footer class="sheet-foot">
+      <span class="hint">点日期查看当天记录，点单品可看详情</span>
+      <div class="right"><button class="btn" data-close="calModal">关闭</button></div>
+    </footer>
+  </div>
+</div>
+
+<!-- ======== 手动记录穿搭 ======== -->
+<div class="modal" id="pickModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <header class="sheet-head">
+      <div>
+        <h2 id="pickTitle">手动记录穿搭</h2>
+        <p class="daily-sub" id="pickSub"></p>
+      </div>
+      <button class="icon-btn" data-close="pickModal">✕</button>
+    </header>
+    <div class="sheet-body" id="pickBody"></div>
+    <footer class="sheet-foot">
+      <span class="hint">已选 <b id="pickCount">0</b> 件</span>
+      <div class="right">
+        <button class="btn" data-close="pickModal">取消</button>
+        <button class="btn primary" id="btnPickSave">保存记录</button>
+      </div>
     </footer>
   </div>
 </div>
@@ -959,16 +1170,36 @@ const MEASURE_PRESETS = {
 };
 
 const DB_NAME = "wardrobe_db";
+const DB_VERSION = 2;        // v2：新增 images 图片库（与 items 文字分离）
 const STORE = "items";
+const IMG_STORE = "images";
+const IMG_PREFIX = "images/"; // 远端仓库里图片的存放目录（路径 = images/<内容哈希>.jpg）
+const DATA_VERSION = 5;       // 5：wardrobe.json 新增 targets（我的目标尺寸）；4 起图片单独存放
 const LS_FALLBACK = "wardrobe_items_fallback";
 const LS_GH = "wardrobe_gh_cfg";
 const LS_TOMB = "wardrobe_tombstones";
 const LS_META = "wardrobe_sync_meta";
+const LS_WEAR = "wardrobe_wear_log";
+const LS_TARGETS = "wardrobe_targets";
 const GH_DEFAULTS = { owner: "Lunxingyu", repo: "wardrobe-data", branch: "main", path: "wardrobe.json" };
 
 /* ================= 工具 ================= */
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+// 关闭浏览器自动填充/密码保存提示：避免 Edge 把衣橱表单误判成登录或地址表单
+function hardenAutofill(root = document) {
+  root.querySelectorAll("input, textarea").forEach((el) => {
+    const t = (el.getAttribute("type") || "text").toLowerCase();
+    if (["checkbox", "radio", "file", "hidden", "button", "submit"].includes(t)) return;
+    el.setAttribute("autocomplete", "off");
+    el.setAttribute("autocapitalize", "off");
+    el.setAttribute("autocorrect", "off");
+    el.setAttribute("spellcheck", "false");
+    el.setAttribute("data-lpignore", "true");
+    el.setAttribute("data-form-type", "other");
+  });
+}
 
 function esc(s) {
   return String(s == null ? "" : s)
@@ -991,6 +1222,103 @@ function parseDateStr(s) {
   const d = new Date(+m[1], +m[2] - 1, +m[3]);
   return isNaN(d.getTime()) ? new Date() : d;
 }
+function normalizeWearLog(raw) {
+  const map = new Map();
+  (Array.isArray(raw) ? raw : []).forEach((r) => {
+    if (!r || typeof r !== "object") return;
+    const date = String(r.date || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    const itemIds = Array.isArray(r.itemIds)
+      ? Array.from(new Set(r.itemIds.filter((id) => typeof id === "string" && id)))
+      : [];
+    if (!itemIds.length) return;
+    const updatedAt = Number.isFinite(r.updatedAt) ? r.updatedAt : 0;
+    const prev = {};
+    if (r.prev && typeof r.prev === "object") {
+      itemIds.forEach((id) => { if (typeof r.prev[id] === "string") prev[id] = r.prev[id]; });
+    }
+    const cur = map.get(date);
+    if (!cur || updatedAt > cur.updatedAt) map.set(date, { date, itemIds, updatedAt, prev });
+  });
+  return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
+}
+function loadWearLog() {
+  try { return normalizeWearLog(JSON.parse(localStorage.getItem(LS_WEAR) || "[]")); } catch (_) { return []; }
+}
+function saveWearLog() {
+  try { localStorage.setItem(LS_WEAR, JSON.stringify(state.wearLog || [])); } catch (_) {}
+}
+function mergeWearLog(localLog, remoteLog) {
+  const map = new Map();
+  normalizeWearLog(remoteLog).concat(normalizeWearLog(localLog)).forEach((r) => {
+    const cur = map.get(r.date);
+    const newer = !cur || r.updatedAt > cur.updatedAt
+      || (r.updatedAt === cur.updatedAt && r.itemIds.slice().sort().join("|") > cur.itemIds.slice().sort().join("|"));
+    if (newer) map.set(r.date, r);
+  });
+  return Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date));
+}
+// 我的目标尺寸：按品类保存（穿着最合适的一件衣服的尺寸），用于尺码对比显示差值；随数据同步
+function normalizeTargets(raw) {
+  const out = {};
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  CATEGORIES.forEach((cat) => {
+    const rec = raw[cat];
+    if (!rec || typeof rec !== "object") return;
+    const src = rec.values && typeof rec.values === "object" ? rec.values : {};
+    const values = {};
+    Object.keys(src).forEach((label) => {
+      const key = String(label || "").trim();
+      const v = Number(src[label]);
+      if (key && Number.isFinite(v) && v > 0) values[key] = Math.round(v * 10) / 10;
+    });
+    const updatedAt = Number.isFinite(Number(rec.updatedAt)) ? Number(rec.updatedAt) : 0;
+    if (Object.keys(values).length || updatedAt > 0) out[cat] = { values, updatedAt };
+  });
+  return out;
+}
+function loadTargets() {
+  try { return normalizeTargets(JSON.parse(localStorage.getItem(LS_TARGETS) || "{}")); } catch (_) { return {}; }
+}
+function saveTargets() {
+  try { localStorage.setItem(LS_TARGETS, JSON.stringify(state.targets || {})); } catch (_) {}
+}
+function mergeTargets(localT, remoteT) {
+  const a = normalizeTargets(localT), b = normalizeTargets(remoteT);
+  const out = {};
+  CATEGORIES.forEach((cat) => {
+    const x = a[cat], y = b[cat];
+    if (!x && !y) return;
+    if (!x) { out[cat] = y; return; }
+    if (!y) { out[cat] = x; return; }
+    out[cat] = (y.updatedAt || 0) > (x.updatedAt || 0) ? y : x;
+  });
+  return out;
+}
+function targetsFp(t) {
+  const n = normalizeTargets(t);
+  return Object.keys(n).sort().map((cat) => `${cat}@${n[cat].updatedAt}:` +
+    Object.keys(n[cat].values).sort().map((l) => `${l}=${n[cat].values[l]}`).join(",")).join("|");
+}
+function setTargetValue(cat, label, raw) {
+  if (!CATEGORIES.includes(cat) || !label) return;
+  const cur = state.targets[cat] && state.targets[cat].values ? { ...state.targets[cat].values } : {};
+  const v = parseFloat(raw);
+  if (Number.isFinite(v) && v > 0) cur[label] = Math.round(v * 10) / 10;
+  else delete cur[label];
+  state.targets[cat] = { values: cur, updatedAt: Date.now() };
+  saveTargets();
+  markLocalChange();
+}
+
+function sameIdSet(a, b) {
+  const x = Array.from(new Set(a || [])).sort();
+  const y = Array.from(new Set(b || [])).sort();
+  return x.length === y.length && x.every((v, i) => v === y[i]);
+}
+function wearLogOn(date) {
+  return (state.wearLog || []).find((r) => r.date === date) || null;
+}
 let toastTimer = null;
 function toast(msg, isErr) {
   const el = $("#toast");
@@ -1010,17 +1338,21 @@ function b64utf8(str) {
 }
 
 /* ================= 存储层（IndexedDB，失败则降级 localStorage） ================= */
+// 图片与文字分离：IndexedDB 的 items 只存单品元数据（images 里是 images/xxx.jpg 路径），
+// 图片本体存在 images 图片库（路径 -> dataURL）；内存里的 state.items 始终是解析好 dataURL 的“可渲染态”。
 let dbPromise = null;
 let storageMode = "idb";
+const imgStore = new Map(); // 图片路径 -> dataURL（本地图片缓存，按内容哈希寻址）
 
 function openDB() {
   if (!dbPromise) {
     dbPromise = new Promise((resolve, reject) => {
       if (!("indexedDB" in window)) { reject(new Error("no idb")); return; }
-      const req = indexedDB.open(DB_NAME, 1);
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "id" });
+        if (!db.objectStoreNames.contains(IMG_STORE)) db.createObjectStore(IMG_STORE, { keyPath: "path" });
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error || new Error("idb open failed"));
@@ -1064,11 +1396,51 @@ async function idbClear() {
     tx.onerror = () => reject(tx.error);
   });
 }
+async function idbImgAll() {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const r = db.transaction(IMG_STORE, "readonly").objectStore(IMG_STORE).getAll();
+    r.onsuccess = () => resolve(r.result || []);
+    r.onerror = () => reject(r.error);
+  });
+}
+async function idbImgPut(rec) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IMG_STORE, "readwrite");
+    tx.objectStore(IMG_STORE).put(rec);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbImgDel(path) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IMG_STORE, "readwrite");
+    tx.objectStore(IMG_STORE).delete(path);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
 
 async function loadAll() {
   try {
     storageMode = "idb";
-    return await idbAll();
+    imgStore.clear();
+    try {
+      (await idbImgAll()).forEach((r) => { if (r && r.path && r.data) imgStore.set(r.path, r.data); });
+    } catch (e) { console.warn("读取本地图片库失败：", e); }
+    const rows = await idbAll();
+    const hydrated = rows.map(hydrateItem);
+    // 旧版本把 base64 图片直接存在 items 里：读取时就地迁移为 images/ 路径 + 本地图片库
+    let migrated = 0;
+    for (const it of hydrated) {
+      if ((it.images || []).some(isDataImg)) {
+        try { await idbPut(await toStoredItem(it)); migrated++; } catch (e) { console.warn("迁移图片失败", e); }
+      }
+    }
+    if (migrated) console.info(`已把 ${migrated} 件单品的图片迁移到本地图片库`);
+    return hydrated;
   } catch (e) {
     console.warn("IndexedDB 不可用，降级 localStorage：", e);
     storageMode = "ls";
@@ -1080,7 +1452,7 @@ function saveLsFallback() {
   catch (e) { toast("本地存储空间不足，图片过多？请导出 JSON 备份", true); }
 }
 async function persistItem(item) {
-  if (storageMode === "idb") await idbPut(item);
+  if (storageMode === "idb") await idbPut(await toStoredItem(item));
   else saveLsFallback();
 }
 async function removeItem(id) {
@@ -1090,10 +1462,84 @@ async function removeItem(id) {
 async function replaceAllStorage(items) {
   if (storageMode === "idb") {
     await idbClear();
-    for (const it of items) await idbPut(it);
+    for (const it of items) await idbPut(await toStoredItem(it));
+    await pruneLocalImages(items);
   } else {
     saveLsFallback();
   }
+}
+
+// 清理本地图片库里已没有任何单品引用的图片（删除单品、移除图片后释放空间）
+async function pruneLocalImages(items) {
+  if (storageMode !== "idb") return 0;
+  const keep = new Set();
+  (items || state.items || []).forEach((it) => (it.images || []).forEach((s) => {
+    if (isImgPath(s)) keep.add(s);
+    else if (isDataImg(s)) keep.add(imgPathOf(s));
+  }));
+  let removed = 0;
+  for (const p of Array.from(imgStore.keys())) {
+    if (keep.has(p)) continue;
+    imgStore.delete(p);
+    try { await idbImgDel(p); } catch (e) { console.warn("清理本地图片失败", p, e); }
+    removed++;
+  }
+  return removed;
+}
+
+/* ---- 图片库：内容寻址路径 + 本地缓存 ---- */
+function isImgPath(s) { return typeof s === "string" && s.startsWith(IMG_PREFIX); }
+function isDataImg(s) { return typeof s === "string" && s.startsWith("data:"); }
+
+// 只用图片内容算路径：同一张图永远同一个路径，多端不会重复上传
+function hashDataUrl(s) {
+  let h1 = 0x811c9dc5, h2 = 0x9747b28c;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+  }
+  return h1.toString(36).padStart(7, "0") + h2.toString(36).padStart(7, "0");
+}
+function imgPathOf(dataUrl) {
+  if (isImgPath(dataUrl)) return dataUrl;
+  return IMG_PREFIX + hashDataUrl(dataUrl) + ".jpg";
+}
+
+// 把 dataURL 记入本地图片库并返回它的路径
+async function imgRegister(dataUrl) {
+  const path = imgPathOf(dataUrl);
+  if (imgStore.get(path) === dataUrl) return path;
+  imgStore.set(path, dataUrl);
+  if (storageMode === "idb") {
+    try { await idbImgPut({ path, data: dataUrl }); } catch (e) { console.warn("写入本地图片失败", e); }
+  }
+  return path;
+}
+
+// 内存态（dataURL）→ 存储态 / 远端态（路径）
+async function toStoredItem(item) {
+  const imgs = item.images || [];
+  if (!imgs.some(isDataImg)) return item;
+  const out = [];
+  for (const s of imgs) out.push(isImgPath(s) ? s : await imgRegister(s));
+  return { ...item, images: out };
+}
+
+// 存储态 / 远端态（路径）→ 内存态（dataURL）；本地缺图的跳过并修正封面下标
+function hydrateItem(it) {
+  const imgs = Array.isArray(it.images) ? it.images : [];
+  if (!imgs.some(isImgPath)) return it;
+  const kept = [];
+  let cover = 0;
+  const wantCover = Number.isFinite(it.coverIndex) ? it.coverIndex : 0;
+  imgs.forEach((s, i) => {
+    const data = isImgPath(s) ? imgStore.get(s) : s;
+    if (!data) return;
+    if (i === wantCover) cover = kept.length;
+    kept.push(data);
+  });
+  return { ...it, images: kept, coverIndex: kept.length ? Math.min(cover, kept.length - 1) : 0 };
 }
 
 /* ================= 状态 ================= */
@@ -1117,8 +1563,16 @@ const state = {
   tombstones: [],      // 删除记录：[{id, updatedAt}]，多端合并时防止已删单品"复活"
   dailyLoc: "深圳",    // 今日穿搭推荐的位置
   dailySeed: 0,        // 今日搭配「换一批」的轮换序号
-  dailyDate: null,     // 穿搭日历查看的日期（null = 今天）
+  dailyDate: null,     // 今日穿搭查看的日期（null = 今天）
+  calMonth: null,      // 穿搭日历当前月份 YYYY-MM
+  calSel: null,        // 穿搭日历选中的日期 YYYY-MM-DD
   cmpGroupSleeve: true, // 尺码对比是否按袖型分组
+  wearLog: [],         // 穿搭记录：[{date, itemIds, updatedAt}]，每天一条
+  targets: {},         // 我的目标尺寸：{ 品类: { values: {尺寸名: 数值}, updatedAt } }
+  pickDate: null,      // 手动记录穿搭的日期
+  pickIds: new Set(),  // 手动记录穿搭已勾选的单品 id
+  pickKw: "",          // 手动记录穿搭搜索词
+  pickLoc: "",         // 手动记录穿搭位置筛选
 };
 const syncMeta = { dirty: false, lastSyncAt: 0, lastError: "" };
 
@@ -1257,6 +1711,8 @@ function renderStats() {
   const dgCount = items.filter((i) => i.location === "东莞").length;
   const priced = items.filter((i) => typeof i.price === "number" && i.price > 0);
   const totalValue = priced.reduce((s, i) => s + i.price, 0);
+  const monthKey = todayStr().slice(0, 7);
+  const monthLogs = (state.wearLog || []).filter((r) => r.date.startsWith(monthKey)).length;
   $("#statsRow").innerHTML = `
     <div class="stat"><b>${total}</b><span>单品总数</span></div>
     <div class="stat"><b>${active}</b><span>在穿</span></div>
@@ -1265,7 +1721,68 @@ function renderStats() {
     <div class="stat"><b>${priced.length ? fmtYuan(totalValue) : "—"}</b><span>衣橱总价值</span></div>
     <div class="stat"><b>${avg}</b><span>平均喜好度</span></div>
     <div class="stat"><b>${worn}</b><span>累计穿着次数</span></div>
+    <button type="button" class="stat clickable" data-open-cal title="打开穿搭日历，查看每天的穿着记录"><b>${monthLogs}</b><span>本月穿搭记录 ›</span></button>
   `;
+}
+
+// 闲置提醒：当前季节适穿、状态为「在穿」，但有 90 天以上没穿（从未穿过且加入满 30 天）
+const IDLE_DAYS = 90;
+function staleItems() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const curSeason = seasonOfMonth(today.getMonth());
+  const out = [];
+  state.items.forEach((it) => {
+    if ((it.status || "在穿") !== "在穿") return;
+    const seasons = it.seasons || [];
+    if (seasons.length && !seasons.includes(curSeason)) return;
+    let days = 0, never = false;
+    if (it.lastWorn) {
+      const d = parseDateStr(it.lastWorn);
+      days = Math.floor((today - d) / 86400000);
+      if (days < IDLE_DAYS) return;
+    } else {
+      if (!it.createdAt) return;
+      const created = new Date(Number(it.createdAt));
+      if (isNaN(created.getTime())) return;
+      days = Math.floor((today - created) / 86400000);
+      never = true;
+      if (days < 30) return;
+    }
+    out.push({ it, days, never });
+  });
+  return out.sort((a, b) => b.days - a.days);
+}
+// 「在穿」里最久没穿的几件（不限季节，供穿搭日历回顾用）
+function longestUnworn(limit = 3) {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return state.items
+    .filter((it) => (it.status || "在穿") === "在穿")
+    .map((it) => {
+      let days = 0, never = false;
+      if (it.lastWorn) {
+        const d = parseDateStr(it.lastWorn);
+        days = Math.max(0, Math.floor((today - d) / 86400000));
+      } else {
+        never = true;
+        const created = it.createdAt ? new Date(Number(it.createdAt)) : null;
+        days = created && !isNaN(created.getTime()) ? Math.max(0, Math.floor((today - created) / 86400000)) : 0;
+      }
+      return { it, days, never };
+    })
+    .filter((x) => x.days > 0)
+    .sort((a, b) => b.days - a.days)
+    .slice(0, limit);
+}
+
+function renderIdleStrip() {
+  const el = $("#idleStrip");
+  if (!el) return;
+  const list = staleItems();
+  if (!list.length) { el.hidden = true; el.innerHTML = ""; return; }
+  el.hidden = false;
+  const shown = list.slice(0, 6);
+  el.innerHTML = `<div class="idle-head"><b>闲置提醒</b><span>「在穿」但很久没穿的有 ${list.length} 件，点开可查看或移到东莞：</span></div>
+    <div class="idle-list">${shown.map(({ it, days, never }) => `<button type="button" class="idle-chip" data-idle-id="${esc(it.id)}">${esc(it.name || "未命名")}<em>${never ? `加入 ${days} 天未穿` : `${days} 天没穿`}</em></button>`).join("")}${list.length > shown.length ? `<span class="idle-more">还有 ${list.length - shown.length} 件…</span>` : ""}</div>`;
 }
 
 function renderGrid() {
@@ -1358,7 +1875,10 @@ function measureBoxHtml(it) {
 function renderAll() {
   renderDailyStrip();
   renderStats();
+  renderIdleStrip();
   renderGrid();
+  const cal = $("#calModal");
+  if (cal && !cal.hidden) renderCalendar();
 }
 
 /* ================= 每日五行穿搭 ================= */
@@ -1429,8 +1949,14 @@ function getDailyGuide(date = new Date()) {
   };
 }
 
+// 单品的五行：编辑里手动指定过就优先用手动值，否则按颜色名自动识别
+function itemElements(it) {
+  if (it && WX_ORDER.includes(it.wxEl)) return [it.wxEl];
+  return colorElements(it ? it.color : "");
+}
+
 function wxTierOf(it, guide) {
-  const els = colorElements(it.color);
+  const els = itemElements(it);
   if (!els.length) return { tier: 0, label: "颜色未识别", els };
   if (els.includes(guide.lucky)) return { tier: 1, label: "大吉", els };
   if (els.includes(guide.good)) return { tier: 2, label: "次吉", els };
@@ -1461,10 +1987,11 @@ function renderDailyStrip() {
   const el = $("#dailyStrip");
   if (!el) return;
   const g = getDailyGuide();
+  const doneToday = !!wearLogOn(todayStr());
   el.innerHTML = `
     <div class="daily-main">
       <span class="daily-kicker">今日五行 · 穿搭</span>
-      <span class="daily-date">${dateLabel(g.date)} · ${g.stem}${g.branch}日（${g.el}）</span>
+      <span class="daily-date">${dateLabel(g.date)} · ${g.stem}${g.branch}日（${g.el}）${doneToday ? ' · <em class="daily-done">今日已记录 ✓</em>' : ""}</span>
     </div>
     <div class="daily-sets">
       <span class="daily-set lucky"><i class="daily-tag">大吉</i>${wxDots(g.lucky)}<span class="wx-names">${wxColorNames(g.lucky)}</span></span>
@@ -1588,6 +2115,20 @@ function renderDailyView() {
     ? `<div class="daily-items">${luckyItems.map(itemRow).join("")}</div>`
     : `<div class="q-empty">按「${locName}」筛选，衣橱里暂时没有大吉色 / 次吉色的「在穿」单品。${loc !== "" ? "可以切换位置看看，或检查单品的颜色字段。" : "先在编辑里补充颜色即可识别五行。"}</div>`;
 
+  const curLog = wearLogOn(selStr);
+  const isFuture = selStr > todayStr();
+  const curNames = curLog
+    ? curLog.itemIds.map((id) => state.items.find((i) => i.id === id)).filter(Boolean)
+    : [];
+  const recordedHtml = curLog
+    ? `<div class="recorded-row">
+        <span class="hint">${isToday ? "今天" : "这天"}已记录：</span>
+        ${curNames.length
+          ? curNames.map((it) => `<button type="button" class="log-item" data-daily-item="${esc(it.id)}">${esc(it.name || "未命名")}</button>`).join("、")
+          : '<span class="cmp-empty">单品已删除</span>'}
+        ${isFuture ? "" : '<button type="button" class="btn small" id="btnDailyPick">修改</button>'}
+      </div>`
+    : "";
   const outfits = buildOutfits(pool, state.dailySeed, date);
   const outfitHtml = outfits.length
     ? `<div class="d-outfits">` + outfits.map((pieces, idx) => {
@@ -1604,12 +2145,33 @@ function renderDailyView() {
           </div>`;
         }).join("");
         const hasShoes = pieces.some((p) => p.it.category === "鞋履");
+        const ids = pieces.map((p) => p.it.id);
+        const recorded = curLog && sameIdSet(curLog.itemIds, ids);
+        const logBtn = isFuture
+          ? '<span class="hint outfit-log-btn">未来日期不可记录</span>'
+          : `<button type="button" class="btn small outfit-log-btn${recorded ? " primary" : ""}" data-log-ids="${esc(JSON.stringify(ids))}">${recorded ? "已记录 ✓" : (isToday ? "今天穿这套" : "记录这天穿这套")}</button>`;
         return `<div class="d-outfit">
-          <div class="d-outfit-head"><b>搭配 ${idx + 1}</b><span>${tag}</span>${hasShoes ? "" : "<span>· 未配鞋履</span>"}</div>
+          <div class="d-outfit-head"><b>搭配 ${idx + 1}</b><span>${tag}</span>${hasShoes ? "" : "<span>· 未配鞋履</span>"}${logBtn}</div>
           <div class="d-pieces">${pieceHtml}</div>
         </div>`;
       }).join("") + `</div>`
     : `<div class="q-empty">可用的「在穿」单品还凑不出一套搭配（至少需要上装+下装，或一件裙装），先补充几件吧。</div>`;
+
+  const logs = state.wearLog || [];
+  const logRows = logs.slice(0, 12).map((r) => {
+    const d = parseDateStr(r.date);
+    const names = r.itemIds.map((id) => state.items.find((i) => i.id === id)).filter(Boolean)
+      .map((it) => `<button type="button" class="log-item" data-daily-item="${esc(it.id)}">${esc(it.name || "未命名")}</button>`)
+      .join("、");
+    return `<div class="log-row${r.date === selStr ? " current" : ""}">
+      <button type="button" class="log-date" data-log-date="${esc(r.date)}" title="切到这一天查看">${esc(dateLabel(d))}</button>
+      <div class="log-names">${names || '<span class="cmp-empty">单品已删除</span>'}</div>
+      <button type="button" class="log-del" data-log-del="${esc(r.date)}" title="删除这条记录">✕</button>
+    </div>`;
+  }).join("");
+  const logHtml = logs.length
+    ? `<div class="log-list">${logRows}</div>${logs.length > 12 ? `<p class="hint" style="margin-top:6px">仅显示最近 12 条，共 ${logs.length} 条记录</p>` : ""}`
+    : '<div class="q-empty">还没有穿着记录。选一套搭配点「今天穿这套」，之后这里会出现你的穿搭日历。</div>';
 
   const tips = [];
   if (avoidItems.length) {
@@ -1617,7 +2179,7 @@ function renderDailyView() {
   }
   if (unknownItems.length) {
     const vals = Array.from(new Set(unknownItems.map((i) => i.color)));
-    tips.push(`<div class="q-empty">有 ${unknownItems.length} 件颜色无法识别五行（${vals.slice(0, 6).map(esc).join("、")}${vals.length > 6 ? "…" : ""}），可点进单品把颜色改成常见色名。</div>`);
+    tips.push(`<div class="q-empty">有 ${unknownItems.length} 件颜色无法识别五行（${vals.slice(0, 6).map(esc).join("、")}${vals.length > 6 ? "…" : ""}），可点进单品手动指定五行，或把颜色改成常见色名。</div>`);
   }
 
   $("#dailyBody").innerHTML = `
@@ -1636,7 +2198,9 @@ function renderDailyView() {
       </select>
       <span class="hint">仅从「在穿」、非不宜色的单品里推荐</span>
       <button class="btn small" id="btnDailyShuffle" style="margin-left:auto">换一批搭配</button>
+      ${isFuture ? "" : '<button class="btn small" id="btnManualPick">手动选单品</button>'}
     </div>
+    ${recordedHtml}
     <div class="q-section">
       <h4>${isToday ? "今日" : "当日"}吉色单品（${luckyItems.length} 件）</h4>
       ${itemHtml}
@@ -1645,21 +2209,258 @@ function renderDailyView() {
       <h4>推荐搭配</h4>
       ${outfitHtml}
     </div>
+    <div class="q-section">
+      <div class="q-section-head">
+        <h4>最近穿着记录（${logs.length} 天）</h4>
+        <button type="button" class="btn small" id="btnOpenCal">穿搭日历 ›</button>
+      </div>
+      ${logHtml}
+    </div>
     ${tips.length ? `<div class="q-section"><h4>温馨提示</h4>${tips.join("")}</div>` : ""}
   `;
+}
+
+/* ================= 穿搭日历（查看每日穿着记录） ================= */
+function openCalendar(selDate) {
+  const t = todayStr();
+  if (!state.calMonth) state.calMonth = t.slice(0, 7);
+  if (selDate) { state.calMonth = selDate.slice(0, 7); state.calSel = selDate; }
+  if (!state.calSel) state.calSel = t;
+  renderCalendar();
+  $("#calModal").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function shiftCalendarMonth(step) {
+  const [y, m] = (state.calMonth || todayStr().slice(0, 7)).split("-").map(Number);
+  const d = new Date(y, m - 1 + step, 1);
+  state.calMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  state.calSel = null; // 由 renderCalendar 选该月默认日期
+}
+
+function renderCalendar() {
+  const today = todayStr();
+  if (!state.calMonth) state.calMonth = today.slice(0, 7);
+  const [y, m] = state.calMonth.split("-").map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const lead = (new Date(y, m - 1, 1).getDay() + 6) % 7; // 周一开始
+  const curMonth = state.calMonth === today.slice(0, 7);
+  const logs = state.wearLog || [];
+  const byDate = new Map(logs.map((r) => [r.date, r]));
+
+  // 默认选中：本月 → 今天；其他月 → 该月最近一条记录，否则 1 号
+  if (!state.calSel || state.calSel.slice(0, 7) !== state.calMonth) {
+    const monthLogs = logs.filter((r) => r.date.startsWith(state.calMonth)).map((r) => r.date).sort();
+    state.calSel = curMonth ? today : (monthLogs.length ? monthLogs[monthLogs.length - 1] : `${state.calMonth}-01`);
+  }
+
+  const monthLogs = logs.filter((r) => r.date.startsWith(state.calMonth));
+  const monthCount = monthLogs.length;
+  $("#calSub").textContent = `每天一条，换一套会自动替换 · 共 ${logs.length} 天有记录`;
+
+  // 本月回顾：最常穿 + 在穿里最久没穿
+  const freq = new Map();
+  monthLogs.forEach((r) => r.itemIds.forEach((id) => freq.set(id, (freq.get(id) || 0) + 1)));
+  const topWorn = Array.from(freq.entries())
+    .map(([id, count]) => ({ it: state.items.find((x) => x.id === id), count }))
+    .filter((x) => x.it)
+    .sort((a, b) => b.count - a.count || String(a.it.name || "").localeCompare(String(b.it.name || ""), "zh-CN"))
+    .slice(0, 3);
+  const idleTop = longestUnworn(3);
+  const topHtml = topWorn.length
+    ? topWorn.map(({ it, count }) => `<button type="button" class="cal-recap-item" data-cal-item="${esc(it.id)}">${esc(it.name || "未命名")}<em>${count} 次</em></button>`).join("、")
+    : '<span class="cmp-empty">—</span>';
+  const idleHtml = idleTop.length
+    ? idleTop.map(({ it, days, never }) => `<button type="button" class="cal-recap-item" data-cal-item="${esc(it.id)}">${esc(it.name || "未命名")}<em>${never ? `加入 ${days} 天未穿` : `${days} 天没穿`}</em></button>`).join("、")
+    : '<span class="cmp-empty">—</span>';
+  const recapHtml = `<div class="cal-recap">
+    <div class="cal-recap-head"><b>本月回顾</b><span>${monthCount ? `记录了 ${monthCount} 天` : "这个月还没有记录"} · 最久没穿统计的是「在穿」单品</span></div>
+    ${monthCount ? `<div class="cal-recap-cols">
+      <div><span class="k">最常穿</span>${topHtml}</div>
+      <div><span class="k">最久没穿</span>${idleHtml}</div>
+    </div>` : ""}
+  </div>`;
+
+  const wk = ["一", "二", "三", "四", "五", "六", "日"].map((w) => `<span class="cal-wk">${w}</span>`).join("");
+  let cells = "";
+  for (let i = 0; i < lead; i++) cells += '<span class="cal-cell blank"></span>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${state.calMonth}-${String(d).padStart(2, "0")}`;
+    const rec = byDate.get(ds);
+    let dots = "";
+    if (rec) {
+      const g = getDailyGuide(parseDateStr(ds));
+      dots = rec.itemIds.slice(0, 3).map((id) => {
+        const it = state.items.find((x) => x.id === id);
+        const t = it ? wxTierOf(it, g).tier : 3;
+        return `<i class="t${t === 0 ? 3 : t}"></i>`;
+      }).join("");
+    }
+    const cls = ["cal-cell", ds === today ? "today" : "", ds > today ? "future" : "",
+      rec ? "has-log" : "", ds === state.calSel ? "sel" : ""].filter(Boolean).join(" ");
+    cells += `<button type="button" class="${cls}" data-cal-date="${ds}" title="${ds}${rec ? ` · 记录了 ${rec.itemIds.length} 件` : " · 没有记录"}">
+      <span class="d">${d}</span>${rec ? `<span class="thumbs">${dots}</span><span class="cnt">${rec.itemIds.length}件</span>` : ""}
+    </button>`;
+  }
+  const used = lead + daysInMonth;
+  for (let i = 0; i < (7 - (used % 7)) % 7; i++) cells += '<span class="cal-cell blank"></span>';
+
+  // 选中日期的详情
+  const selStr = state.calSel;
+  const selDate = parseDateStr(selStr);
+  const sg = getDailyGuide(selDate);
+  const rec = byDate.get(selStr);
+  const isToday = selStr === today;
+  const isFuture = selStr > today;
+  const head = `<div class="cal-detail-head">
+      <b>${esc(dateLabel(selDate))}</b>
+      <span class="sub">${sg.stem}${sg.branch}日 · 日支属${sg.el}</span>
+      <span class="sub">大吉 ${esc(wxColorNames(sg.lucky))}</span>
+      ${isToday ? '<span class="tier t1">今天</span>' : ""}
+    </div>`;
+
+  let detail;
+  if (rec) {
+    const itemHtml = rec.itemIds.map((id) => {
+      const it = state.items.find((x) => x.id === id);
+      if (!it) {
+        return `<div class="cal-item" style="cursor:default; opacity:.6"><span class="ph">?</span>
+          <div style="min-width:0; flex:1"><div class="d-name">单品已删除</div></div></div>`;
+      }
+      const t = wxTierOf(it, sg);
+      const cover = coverOf(it);
+      return `<div class="cal-item" data-cal-item="${esc(it.id)}" title="查看详情">
+        ${cover ? `<img src="${cover}" alt="">` : '<span class="ph">衣</span>'}
+        <div style="min-width:0; flex:1">
+          <div class="d-name">${esc(it.name || "未命名")}</div>
+          <div class="d-meta">${esc([it.category, it.color].filter(Boolean).join(" · ") || "—")}</div>
+        </div>
+        <span class="tier t${t.tier}">${t.label}</span>
+      </div>`;
+    }).join("");
+    detail = `${head}
+      <div class="cal-items">${itemHtml}</div>
+      <div class="cal-detail-actions">
+        <button type="button" class="btn small" data-cal-open="${esc(selStr)}">看这天的五行穿搭</button>
+        <button type="button" class="btn small" data-cal-pick="${esc(selStr)}">手动修改搭配</button>
+        <button type="button" class="btn small danger" data-cal-del="${esc(selStr)}">删除这天的记录</button>
+      </div>`;
+  } else {
+    detail = `${head}
+      <div class="cal-empty">${isFuture ? "还没到这一天。" : "这天没有穿着记录。"}</div>
+      ${isFuture ? "" : `<div class="cal-detail-actions"><button type="button" class="btn small accent" data-cal-pick="${esc(selStr)}">手动记录这天</button><button type="button" class="btn small" data-cal-open="${esc(selStr)}">看这天的五行穿搭</button></div>`}`;
+  }
+
+  $("#calBody").innerHTML = `
+    <div class="cal-bar">
+      <button type="button" class="btn small" data-cal-nav="-1" title="上个月">‹</button>
+      <span class="cal-month">${y}年${m}月</span>
+      <button type="button" class="btn small" data-cal-nav="1" title="下个月">›</button>
+      ${curMonth ? "" : '<button type="button" class="btn small" data-cal-nav="0">回到本月</button>'}
+      <span class="cal-stat">本月 ${monthCount} 天有记录 · 累计 ${logs.length} 天</span>
+    </div>
+    <div class="cal-grid">${wk}${cells}</div>
+    ${recapHtml}
+    <div class="cal-detail">${detail}</div>
+  `;
+}
+
+function openCalendarDay(ds) {
+  state.dailyDate = !ds || ds === todayStr() ? null : ds;
+  state.dailySeed = 0;
+  closeModal("calModal");
+  openDailyModal();
+}
+
+/* ================= 手动记录穿搭（任选单品） ================= */
+function openPicker(dateStr) {
+  const ds = dateStr || todayStr();
+  if (ds > todayStr()) { toast("未来日期不能记录穿搭", true); return; }
+  state.pickDate = ds;
+  const rec = wearLogOn(ds);
+  const existing = new Set(state.items.map((i) => i.id));
+  state.pickIds = new Set(rec ? rec.itemIds.filter((id) => existing.has(id)) : []);
+  state.pickKw = "";
+  state.pickLoc = "";
+  renderPicker();
+  $("#pickModal").hidden = false;
+  document.body.style.overflow = "hidden";
+  setTimeout(() => { const el = $("#pickKw"); if (el) el.focus(); }, 50);
+}
+
+function renderPicker() {
+  const ds = state.pickDate || todayStr();
+  const date = parseDateStr(ds);
+  const g = getDailyGuide(date);
+  const rec = wearLogOn(ds);
+  const isToday = ds === todayStr();
+  $("#pickTitle").textContent = rec ? "修改这天的穿搭" : "手动记录穿搭";
+  $("#pickSub").textContent = `${isToday ? "今天 · " : ""}${dateLabel(date)} · ${g.stem}${g.branch}日（日支属${g.el}）`;
+
+  const list = state.items.slice().sort((a, b) => {
+    const sa = (a.status || "在穿") === "在穿" ? 0 : 1;
+    const sb = (b.status || "在穿") === "在穿" ? 0 : 1;
+    if (sa !== sb) return sa - sb;
+    const ca = CATEGORIES.indexOf(a.category), cb = CATEGORIES.indexOf(b.category);
+    if (ca !== cb) return ca - cb;
+    return String(a.name || "").localeCompare(String(b.name || ""), "zh-CN");
+  });
+  const rows = list.map((it) => {
+    const on = state.pickIds.has(it.id);
+    const cover = coverOf(it);
+    const meta = [it.category, it.subcategory, it.color, it.location].filter(Boolean).join(" · ");
+    const hay = [it.name, it.brand, it.color, it.category, it.subcategory, it.location, it.note].filter(Boolean).join(" ").toLowerCase();
+    return `<button type="button" class="pick-item${on ? " on" : ""}" data-pick-id="${esc(it.id)}" data-hay="${esc(hay)}" data-loc="${esc(it.location || "")}" aria-pressed="${on}">
+      ${cover ? `<img src="${cover}" alt="">` : '<span class="ph">衣</span>'}
+      <span style="min-width:0; flex:1; text-align:left">
+        <span class="d-name" style="display:block">${esc(it.name || "未命名")}</span>
+        <span class="d-meta" style="display:block">${esc(meta || "—")}${it.status && it.status !== "在穿" ? ` · ${esc(it.status)}` : ""}</span>
+      </span>
+      <span class="ck">✓</span>
+    </button>`;
+  }).join("");
+
+  $("#pickBody").innerHTML = `
+    <div class="pick-tools">
+      <input type="search" id="pickKw" placeholder="搜索名称、颜色、品牌…" value="">
+      <select id="pickLoc">
+        ${[["", "全部位置"], ["深圳", "深圳"], ["东莞", "东莞"]].map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}
+      </select>
+      <span class="hint" id="pickShown">共 ${list.length} 件</span>
+    </div>
+    ${list.length ? `<div class="pick-list">${rows}</div>` : '<div class="pick-empty">衣橱里还没有单品。</div>'}
+    <div class="pick-empty" id="pickEmpty" hidden>没有符合条件的单品。</div>
+  `;
+  hardenAutofill($("#pickBody"));
+  $("#pickCount").textContent = String(state.pickIds.size);
+  $("#btnPickSave").textContent = state.pickIds.size ? `保存记录（${state.pickIds.size} 件）` : "保存记录";
+}
+
+function applyPickFilter() {
+  const kw = (state.pickKw || "").trim().toLowerCase();
+  const loc = state.pickLoc || "";
+  let shown = 0;
+  $$("#pickBody .pick-item").forEach((el) => {
+    const ok = (!kw || (el.dataset.hay || "").includes(kw)) && (!loc || (el.dataset.loc || "") === loc);
+    el.hidden = !ok;
+    if (ok) shown++;
+  });
+  const cnt = $("#pickShown");
+  if (cnt) cnt.textContent = `共 ${shown} 件`;
+  const empty = $("#pickEmpty");
+  if (empty) empty.hidden = shown > 0 || !$$("#pickBody .pick-item").length;
 }
 
 function updateColorWxHint() {
   const el = $("#colorWxHint");
   if (!el) return;
   const raw = $("#fColor").value.trim();
-  if (!raw) {
-    el.textContent = "五行参考：白金银→金 · 绿青碧→木 · 蓝黑灰→水 · 红橙粉→火 · 黄米棕→土";
-    return;
-  }
-  const els = colorElements(raw);
+  const manual = $("#fWxEl") ? $("#fWxEl").value : "";
+  const els = manual ? [manual] : colorElements(raw);
   if (!els.length) {
-    el.textContent = "没识别出五行颜色，可换成 白/黑/蓝/绿/红/粉/黄/棕/卡其 等常见色名";
+    el.textContent = raw
+      ? "没识别出五行颜色，可在右侧手动指定五行，或换成 白/黑/蓝/绿/红/粉/黄/棕/卡其 等常见色名"
+      : "五行参考：白金银→金 · 绿青碧→木 · 蓝黑灰→水 · 红橙粉→火 · 黄米棕→土";
     return;
   }
   const g = getDailyGuide();
@@ -1667,7 +2468,8 @@ function updateColorWxHint() {
   if (els.includes(g.lucky)) tags.push("今日大吉");
   if (els.includes(g.good)) tags.push("今日次吉");
   if (els.includes(g.avoid)) tags.push("今日不宜");
-  el.textContent = `五行：${els.join("、")}${tags.length ? " · " + tags.join(" / ") : " · 今日中性"}`;
+  const prefix = manual ? `手动指定五行：${els.join("、")}（点右侧可改回自动）` : `五行：${els.join("、")}`;
+  el.textContent = `${prefix}${tags.length ? " · " + tags.join(" / ") : " · 今日中性"}`;
 }
 
 /* ================= 尺码速览（只读全文） ================= */
@@ -1700,7 +2502,11 @@ function renderQuickView() {
   const catLabel = (it.category || "其他") + (it.subcategory ? " · " + it.subcategory : "");
   const seasons = (it.seasons || []).join("、");
   const scenes = (it.scenes || []).join("、");
+  const wxEls = itemElements(it);
+  const wxText = wxEls.length ? `${wxEls.join("、")}${WX_ORDER.includes(it.wxEl) ? "（手动指定）" : ""}` : "";
   const kvPairs = [
+    ["颜色", it.color],
+    ["颜色五行", wxText],
     ["标注尺码", it.size],
     ["版型", it.fit],
     ["材质", it.material],
@@ -1798,11 +2604,44 @@ function sleeveOf(it) {
   return "unknown";
 }
 
+// 尺码对比的目标尺寸用哪个品类：优先当前筛选的大类，否则取对比单品里最多的品类
+function compareTargetCat(items) {
+  const fcat = $("#fCategory").value;
+  if (fcat && (MEASURE_PRESETS[fcat] || []).length) return fcat;
+  const count = new Map();
+  items.forEach((it) => count.set(it.category, (count.get(it.category) || 0) + 1));
+  const top = Array.from(count.entries()).sort((a, b) => b[1] - a[1])[0];
+  return top && (MEASURE_PRESETS[top[0]] || []).length ? top[0] : "";
+}
+
 function renderCompare() {
+  const items = (state.cmpIds || []).map((id) => state.items.find((i) => i.id === id)).filter(Boolean);
+  if (items.length < 2) { closeModal("cmpModal"); return; }
+  const targetCat = compareTargetCat(items);
+  const targetVals = targetCat && state.targets[targetCat] ? state.targets[targetCat].values : {};
+  const targetHtml = targetCat
+    ? `<div class="cmp-targets" id="cmpTargets">
+        <div class="cmp-targets-head">
+          <b>我的目标尺寸 · ${esc(targetCat)}</b>
+          <span class="hint">填一件你穿着最合适的同类衣服的尺寸（cm），对比表会直接标出每件与目标的差值；留空则不比较，目标尺寸会随数据同步。</span>
+        </div>
+        <div class="cmp-target-grid">
+          ${(MEASURE_PRESETS[targetCat] || []).map((l) => `<label class="cmp-target-field"><span>${esc(l)}</span><input type="number" step="0.5" min="0" inputmode="decimal" data-target-cat="${esc(targetCat)}" data-target-label="${esc(l)}" value="${targetVals[l] != null ? esc(targetVals[l]) : ""}" placeholder="cm"></label>`).join("")}
+        </div>
+      </div>`
+    : "";
+  $("#cmpBody").innerHTML = targetHtml + `<div id="cmpTableWrap"></div>`;
+  renderCompareTable();
+  hardenAutofill($("#cmpBody"));
+}
+
+function renderCompareTable() {
   const items = (state.cmpIds || []).map((id) => state.items.find((i) => i.id === id)).filter(Boolean);
   if (items.length < 2) { closeModal("cmpModal"); return; }
   const scope = filterScopeText();
   $("#cmpScope").textContent = (scope || "当前全部单品") + ` · 共 ${items.length} 件`;
+  const targetCat = compareTargetCat(items);
+  const targetVals = targetCat && state.targets[targetCat] ? state.targets[targetCat].values : {};
 
   // 列顺序：先按当前大类模板，其余按出现频次降序、再按首次出现
   const cat = $("#fCategory").value;
@@ -1827,14 +2666,24 @@ function renderCompare() {
   const colSpan = 2 + labels.length + 1;
 
   const head = `<tr><th class="name">单品</th><th>尺码</th>`
-    + labels.map((l) => `<th class="num">${esc(l)}</th>`).join("")
+    + labels.map((l) => `<th class="num">${esc(l)}${targetVals[l] != null ? `<small>目标 ${esc(targetVals[l])}</small>` : ""}</th>`).join("")
     + `<th class="num">价格</th></tr>`;
 
   const rowOf = (it) => {
     const map = new Map((it.measurements || []).filter((m) => m && m.label).map((m) => [m.label, String(m.value).trim()]));
     const cells = labels.map((l) => {
       const v = map.get(l);
-      return v ? `<td class="num">${esc(v)}</td>` : '<td class="num cmp-empty">—</td>';
+      if (!v) return '<td class="num cmp-empty">—</td>';
+      let diff = "";
+      const target = targetVals[l];
+      const num = parseFloat(v);
+      if (target != null && Number.isFinite(num)) {
+        const d = Math.round((num - target) * 10) / 10;
+        const cls = Math.abs(d) < 0.05 ? "zero" : d > 0 ? "up" : "down";
+        const txt = Math.abs(d) < 0.05 ? "±0" : (d > 0 ? "+" : "") + fmtCm(d);
+        diff = `<small class="cmp-diff ${cls}" title="本件 ${esc(v)} − 目标 ${esc(target)}">${txt}</small>`;
+      }
+      return `<td class="num">${esc(v)}${diff}</td>`;
     }).join("");
     const brand = it.brand ? `<small>${esc(it.brand)}</small>` : "";
     const price = it.price != null && it.price !== "" ? `¥${esc(it.price)}` : '<span class="cmp-empty">—</span>';
@@ -1888,9 +2737,16 @@ function renderCompare() {
     bodyRows = items.map(rowOf).join("");
   }
 
-  const note = labels.length
-    ? `${withM} / ${items.length} 件填了尺寸；「平均」下方是区间。${grouped ? "已按袖型分组，每组单独计算平均。" : ""}`
-    : `这些单品都还没填具体尺寸，这里只能对比尺码和价格。${grouped ? "已按袖型分组。" : ""}`;
+  const noteParts = [];
+  if (labels.length) {
+    noteParts.push(`${withM} / ${items.length} 件填了尺寸；「平均」下方是区间。${grouped ? "已按袖型分组，每组单独计算平均。" : ""}`);
+    if (labels.some((l) => targetVals[l] != null)) {
+      noteParts.push("数值下方为「本件 − 目标」的差值：+ 偏大 / − 偏小 / ±0 与目标一致。");
+    }
+  } else {
+    noteParts.push(`这些单品都还没填具体尺寸，这里只能对比尺码和价格。${grouped ? "已按袖型分组。" : ""}`);
+  }
+  const note = noteParts.join("");
 
   const tools = hasSleeve
     ? `<div class="cmp-tools">
@@ -1899,7 +2755,7 @@ function renderCompare() {
       </div>`
     : "";
 
-  $("#cmpBody").innerHTML = `<div class="cmp-top">${tools}<p class="cmp-note">${note}</p></div>`
+  $("#cmpTableWrap").innerHTML = `<div class="cmp-top">${tools}<p class="cmp-note">${note}</p></div>`
     + `<div class="cmp-wrap"><table class="cmp-table"><thead>${head}</thead><tbody>${bodyRows}</tbody></table></div>`;
 }
 
@@ -2009,6 +2865,8 @@ function renderMeasures() {
       <input type="number" step="0.5" min="0" data-custom-value="${i}" value="${esc(m.value || "")}" placeholder="cm">
       <button type="button" class="icon-btn" data-custom-rm="${i}" title="移除">✕</button>
     </div>`).join("");
+  hardenAutofill($("#measurePresets"));
+  hardenAutofill($("#measureCustom"));
 }
 
 // 切换类别时：离开模板的尺寸挪到自定义；重新进入模板的尺寸挪回模板，避免丢数据/重复
@@ -2084,6 +2942,7 @@ function openEditor(item) {
     value: item ? item.subcategory || "" : "",
   });
   $("#fColor").value = item ? item.color || "" : "";
+  $("#fWxEl").value = item && WX_ORDER.includes(item.wxEl) ? item.wxEl : "";
   updateColorWxHint();
   $("#fBrand").value = item ? item.brand || "" : "";
   $("#fStatusSel").value = item ? item.status || "在穿" : "在穿";
@@ -2145,6 +3004,7 @@ async function saveEditor() {
     category: $("#fCat").value || "其他",
     subcategory: $("#fSubcatSel").value || "",
     color: $("#fColor").value.trim(),
+    wxEl: WX_ORDER.includes($("#fWxEl").value) ? $("#fWxEl").value : "",
     brand: $("#fBrand").value.trim(),
     status: $("#fStatusSel").value || "在穿",
     location: $("#fLoc").value || "",
@@ -2178,6 +3038,7 @@ async function saveEditor() {
       state.items.push(item);
     }
     await persistItem(item);
+    await pruneLocalImages(state.items);
     markLocalChange();
     closeModal("editorModal");
     renderAll();
@@ -2198,6 +3059,7 @@ async function deleteEditing() {
   saveTomb();
   try {
     await removeItem(id);
+    await pruneLocalImages(state.items);
     markLocalChange();
     closeModal("editorModal");
     renderAll();
@@ -2210,16 +3072,113 @@ async function deleteEditing() {
 async function markWorn(id) {
   const it = state.items.find((i) => i.id === id);
   if (!it) return;
+  const day = todayStr();
+  const rec = wearLogOn(day);
+  if (rec && rec.itemIds.includes(id)) { toast(`「${it.name || "未命名"}」今天已经记录过了`); return; }
+  const now = Date.now();
+  const prevWorn = it.lastWorn || "";
   it.wearCount = (it.wearCount || 0) + 1;
-  it.lastWorn = todayStr();
-  it.updatedAt = Date.now();
+  it.lastWorn = day;
+  it.updatedAt = now;
+  if (rec) {
+    // 今天已有一套记录：把单件补进当天记录，删除记录时也能一起回退
+    rec.itemIds.push(id);
+    rec.updatedAt = now;
+    if (rec.prev) rec.prev[id] = prevWorn;
+  } else {
+    state.wearLog = (state.wearLog || []).concat([{ date: day, itemIds: [id], updatedAt: now, prev: { [id]: prevWorn } }]);
+    state.wearLog.sort((a, b) => b.date.localeCompare(a.date));
+  }
+  saveWearLog();
   try {
     await persistItem(it);
     markLocalChange();
     renderAll();
-    toast(`「${it.name}」穿着次数 +1`);
+    if (!$("#dailyModal").hidden) renderDailyView();
+    toast(`「${it.name}」今天穿了 +1，已记入今日穿搭`);
   } catch (e) {
     toast("保存失败：" + e.message, true);
+  }
+}
+
+// 撤销一条记录对单品穿着次数与上次穿着日期的影响
+function revertLogOnItems(rec, changed, now) {
+  rec.itemIds.forEach((id) => {
+    const it = state.items.find((x) => x.id === id);
+    if (!it) return;
+    it.wearCount = Math.max(0, (it.wearCount || 0) - 1);
+    if (it.lastWorn === rec.date) {
+      if (rec.prev && Object.prototype.hasOwnProperty.call(rec.prev, id)) {
+        it.lastWorn = rec.prev[id] || "";
+      } else {
+        const prevDate = (state.wearLog || []).filter((r) => r.date !== rec.date && r.itemIds.includes(id))
+          .map((r) => r.date).sort().pop();
+        it.lastWorn = prevDate || "";
+      }
+    }
+    it.updatedAt = now;
+    changed.set(id, it);
+  });
+}
+
+// 记录一整套穿搭：同一日期只保留一条记录，重复记录会替换并回退旧套装的次数
+async function recordOutfit(ids, dateStr) {
+  ids = Array.from(new Set((ids || []).filter(Boolean)));
+  if (!ids.length) return false;
+  if (dateStr > todayStr()) { toast("未来日期不能记录穿搭", true); return false; }
+  const existing = wearLogOn(dateStr);
+  if (existing && sameIdSet(existing.itemIds, ids)) { toast("这天已经记录过这套了"); return true; }
+  const now = Date.now();
+  const changed = new Map();
+  if (existing) revertLogOnItems(existing, changed, now);
+  const prev = {};
+  ids.forEach((id) => {
+    const it = state.items.find((x) => x.id === id);
+    if (!it) return;
+    const before = it.lastWorn || "";
+    const wasInExisting = existing && existing.itemIds.includes(id);
+    prev[id] = wasInExisting && before === dateStr && existing.prev && Object.prototype.hasOwnProperty.call(existing.prev, id)
+      ? (existing.prev[id] || "") : before;
+    it.wearCount = (it.wearCount || 0) + 1;
+    if (!it.lastWorn || dateStr > it.lastWorn) it.lastWorn = dateStr;
+    it.updatedAt = now;
+    changed.set(id, it);
+  });
+  state.wearLog = (state.wearLog || []).filter((r) => r.date !== dateStr);
+  state.wearLog.push({ date: dateStr, itemIds: ids, updatedAt: now, prev });
+  state.wearLog.sort((a, b) => b.date.localeCompare(a.date));
+  saveWearLog();
+  try {
+    for (const it of changed.values()) await persistItem(it);
+    markLocalChange();
+    renderAll();
+    if (!$("#dailyModal").hidden) renderDailyView();
+    toast(existing ? `已改为记录这套穿搭（${dateStr}）` : `已记录穿搭（${dateStr}），相关单品穿着次数 +1`);
+    return true;
+  } catch (e) {
+    toast("记录失败：" + e.message, true);
+    return false;
+  }
+}
+
+async function removeWearLog(dateStr) {
+  const rec = wearLogOn(dateStr);
+  if (!rec) return;
+  const ok = await confirmDialog("删除穿着记录", `删除 ${dateStr} 的穿搭记录？相关单品的穿着次数会减 1。`, "删除", true);
+  if (!ok) return;
+  const now = Date.now();
+  const changed = new Map();
+  revertLogOnItems(rec, changed, now);
+  state.wearLog = (state.wearLog || []).filter((r) => r.date !== dateStr);
+  saveWearLog();
+  try {
+    for (const it of changed.values()) await persistItem(it);
+    markLocalChange();
+    renderAll();
+    if (!$("#dailyModal").hidden) renderDailyView();
+    toast("已删除穿搭记录");
+  } catch (e) {
+    toast("删除失败：" + e.message, true);
   }
 }
 
@@ -2405,6 +3364,7 @@ async function batchDelete() {
   saveTomb();
   try {
     for (const id of ids) await removeItem(id);
+    await pruneLocalImages(state.items);
     state.batchSelected = new Set();
     markLocalChange();
     renderAll();
@@ -2444,13 +3404,16 @@ function confirmDialog(title, message, okText = "确定", danger = false) {
 }
 
 /* ================= 导入导出 ================= */
+// 导出 / 备份文件：内嵌图片（base64），单个文件即可带走全部内容
 function buildPayload() {
   return {
     app: "wardrobe",
-    version: 2,
+    version: DATA_VERSION,
     exportedAt: new Date().toISOString(),
     items: state.items,
     deleted: state.tombstones || [],
+    wearLog: state.wearLog || [],
+    targets: state.targets || {},
   };
 }
 
@@ -2464,6 +3427,7 @@ function normalizeItem(raw) {
     category: cat,
     subcategory: subs.includes(raw.subcategory) ? raw.subcategory : "",
     color: raw.color || "",
+    wxEl: WX_ORDER.includes(raw.wxEl) ? raw.wxEl : "",
     brand: raw.brand || "",
     status: STATUSES.includes(raw.status) ? raw.status : "在穿",
     location: LOCATIONS.includes(raw.location) ? raw.location : "",
@@ -2507,6 +3471,8 @@ function parsePayloadObj(data) {
   return {
     items: arr.map(normalizeItem).filter(Boolean),
     deleted: Array.isArray(data) ? [] : normalizeDeleted(data && data.deleted),
+    wearLog: Array.isArray(data) ? [] : normalizeWearLog(data && data.wearLog),
+    targets: Array.isArray(data) ? {} : normalizeTargets(data && data.targets),
   };
 }
 
@@ -2515,7 +3481,7 @@ function parsePayload(text) {
   try { data = JSON.parse(text); } catch (e) { throw new Error("文件不是合法的 JSON"); }
   const obj = parsePayloadObj(data);
   if (!obj.items.length) throw new Error("没有可导入的有效单品");
-  return obj.items;
+  return obj;
 }
 
 function exportJSON() {
@@ -2563,8 +3529,29 @@ function askImportMode(count, total, newCount) {
 }
 
 async function importJSONTextV2(text) {
-  let incoming;
-  try { incoming = parsePayload(text); } catch (e) { toast(e.message, true); return; }
+  let parsed;
+  try { parsed = parsePayload(text); } catch (e) { toast(e.message, true); return; }
+  // 备份文件里图片是内嵌 dataURL；若导入的是云端 wardrobe.json（图片是 images/ 路径），尽量补齐
+  const rawItems = parsed.items;
+  const imgPaths = [];
+  rawItems.forEach((it) => (it.images || []).forEach((s) => { if (isImgPath(s) && !imgStore.has(s)) imgPaths.push(s); }));
+  if (imgPaths.length) {
+    const cfg = ghCfg();
+    if (cfg.token) {
+      setSyncLog(`正在从 GitHub 补齐 ${imgPaths.length} 张图片…`);
+      for (const p of Array.from(new Set(imgPaths))) {
+        try {
+          const res = await ghApi(cfg, `/repos/${cfg.owner}/${cfg.repo}/contents/${p}?ref=${encodeURIComponent(cfg.branch)}`);
+          const data = blobToDataUrl(res, p);
+          if (!data) continue;
+          imgStore.set(p, data);
+          if (storageMode === "idb") await idbImgPut({ path: p, data });
+        } catch (e) { console.warn("取图片失败", p, e); }
+      }
+    }
+  }
+  const missingImgs = imgPaths.filter((p) => !imgStore.has(p)).length;
+  const incoming = rawItems.map(hydrateItem);
   const existingIds = new Set(state.items.map((i) => i.id));
   const newCount = incoming.filter((i) => !existingIds.has(i.id)).length;
   const mode = await askImportMode(incoming.length, state.items.length, newCount);
@@ -2583,16 +3570,23 @@ async function importJSONTextV2(text) {
     state.items = result;
     if (mode === "overwrite") {
       state.tombstones = [];
+      state.wearLog = parsed.wearLog;
+      state.targets = parsed.targets || {};
     } else {
       // 合并导入：文件里的单品如果比本地删除记录新，则撤销对应墓碑
       const incomingMap = new Map(incoming.map((i) => [i.id, i.updatedAt || 0]));
       state.tombstones = state.tombstones.filter((t) => !(incomingMap.has(t.id) && incomingMap.get(t.id) > (t.updatedAt || 0)));
+      state.wearLog = mergeWearLog(state.wearLog, parsed.wearLog);
+      state.targets = mergeTargets(state.targets, parsed.targets);
     }
+    saveWearLog();
+    saveTargets();
     saveTomb();
     await replaceAllStorage(result);
     renderAll();
     markLocalChange();
-    toast(mode === "overwrite" ? `已覆盖导入 ${incoming.length} 件` : `已合并，共 ${result.length} 件`);
+    const note = missingImgs ? `（${missingImgs} 张图片未找到，已跳过）` : "";
+    toast((mode === "overwrite" ? `已覆盖导入 ${incoming.length} 件` : `已合并，共 ${result.length} 件`) + note, missingImgs > 0);
   } catch (e) {
     toast("导入失败：" + e.message, true);
   }
@@ -2677,7 +3671,7 @@ function ghCfg() {
 }
 
 /* ---------- 合并规则：同 id 取 updatedAt 较新；墓碑防止已删单品复活 ---------- */
-function mergeWardrobe(localItems, localTomb, remoteItems, remoteTomb) {
+function mergeWardrobe(localItems, localTomb, remoteItems, remoteTomb, localWear, remoteWear, localTargets, remoteTargets) {
   const tomb = new Map();
   const addTomb = (list) => (list || []).forEach((t) => {
     if (!t || !t.id) return;
@@ -2707,23 +3701,32 @@ function mergeWardrobe(localItems, localTomb, remoteItems, remoteTomb) {
     if (map.has(id)) continue;
     deleted.push({ id, updatedAt: ts });
   }
-  return { items: Array.from(map.values()), deleted };
+  return {
+    items: Array.from(map.values()), deleted,
+    wearLog: mergeWearLog(localWear, remoteWear),
+    targets: mergeTargets(localTargets, remoteTargets),
+  };
 }
 
-function fpOf(items, deleted) {
+function fpOf(items, deleted, wearLog, targets) {
   const a = (items || []).map((i) => `${i.id}:${i.updatedAt || 0}`).sort().join("|");
   const b = (deleted || []).map((t) => `${t.id}:${t.updatedAt || 0}`).sort().join("|");
-  return a + "#" + b;
+  const c = (wearLog || []).map((r) => `${r.date}:${r.updatedAt || 0}`).sort().join("|");
+  const d = targetsFp(targets || {});
+  return a + "#" + b + "#" + c + "#" + d;
 }
 
-/* ---------- 远端读写 ---------- */
+/* ---------- 远端读写（wardrobe.json 只存文字；图片存仓库 images/ 目录） ---------- */
 async function ghFetchRemote(cfg) {
   const { owner, repo, branch, path } = cfg;
   const ref = await ghApi(cfg, `/repos/${owner}/${repo}/git/ref/heads/${branch}`);
   const parentSha = ref.object.sha;
   const commit = await ghApi(cfg, `/repos/${owner}/${repo}/git/commits/${parentSha}`);
   const tree = await ghApi(cfg, `/repos/${owner}/${repo}/git/trees/${commit.tree.sha}?recursive=1`);
-  const file = (tree.tree || []).find((t) => t.path === path);
+  const entries = tree.tree || [];
+  const file = entries.find((t) => t.path === path);
+  const imgShas = new Map(); // 远端已有的图片：路径 -> blob sha
+  entries.forEach((t) => { if (t.type === "blob" && isImgPath(t.path)) imgShas.set(t.path, t.sha); });
   let payload = null;
   if (file) {
     const res = await ghApi(cfg, `/repos/${owner}/${repo}/git/blobs/${file.sha}`, { raw: true });
@@ -2732,24 +3735,119 @@ async function ghFetchRemote(cfg) {
     try { data = JSON.parse(text); } catch (e) { throw new Error("云端数据文件不是合法 JSON"); }
     payload = parsePayloadObj(data);
   }
-  return { parentSha, parentTreeSha: commit.tree.sha, payload };
+  // 仓库文件太多时递归树结果会被截断，此时不能据此清理旧图片
+  return { parentSha, parentTreeSha: commit.tree.sha, payload, imgShas, imgListTruncated: !!tree.truncated };
 }
 
-async function ghPushObj(cfg, payloadObj, parentSha, parentTreeSha) {
+// GitHub blob（base64）→ dataURL
+function blobToDataUrl(blob, path) {
+  if (!blob || !blob.content) return "";
+  const b64 = String(blob.content).replace(/\s+/g, "");
+  if (!b64) return "";
+  const mime = /\.png$/i.test(path || "") ? "image/png" : "image/jpeg";
+  return `data:${mime};base64,${b64}`;
+}
+// dataURL → 纯 base64（GitHub blob 接口用）
+function dataUrlToB64(dataUrl) {
+  const m = /^data:([^,]*?)(;base64)?,(.*)$/.exec(String(dataUrl || ""));
+  if (!m) return "";
+  if (m[2]) return m[3].replace(/\s+/g, "");
+  try { return b64utf8(decodeURIComponent(m[3])); } catch (_) { return ""; }
+}
+
+// 下载本地缺的远端图片：按内容 sha 取 blob，成功后写入本地图片库和 IndexedDB
+async function ghLoadImages(cfg, paths, imgShas) {
+  const todo = Array.from(new Set(paths || [])).filter((p) => !imgStore.has(p) && imgShas && imgShas.has(p));
+  let done = 0;
+  for (const p of todo) {
+    let res;
+    try {
+      res = await ghApi(cfg, `/repos/${cfg.owner}/${cfg.repo}/git/blobs/${imgShas.get(p)}`);
+    } catch (e) {
+      if (e.status === 404) continue; // blob 已不在远端，跳过
+      throw e; // 网络 / 权限异常：中断本次同步，避免用缺图的数据覆盖
+    }
+    const data = blobToDataUrl(res, p);
+    if (!data) continue;
+    imgStore.set(p, data);
+    if (storageMode === "idb") {
+      try { await idbImgPut({ path: p, data }); } catch (e) { console.warn("写入本地图片失败", e); }
+    }
+    done++;
+    if (todo.length > 3) setSyncLog(`正在下载图片 ${done}/${todo.length}…`);
+  }
+  return done;
+}
+
+// 本地 / 合并结果 → 远端 payload（图片变 images/ 路径），并返回需要上传的图片本体
+async function toRemotePayload(items, deleted, wearLog, targets) {
+  const uploads = new Map(); // 路径 -> dataURL
+  const outItems = [];
+  for (const it of items || []) {
+    const imgs = it.images || [];
+    const paths = [];
+    for (const s of imgs) {
+      if (isImgPath(s)) { paths.push(s); continue; }
+      if (!isDataImg(s)) continue;
+      const p = await imgRegister(s);
+      uploads.set(p, s);
+      paths.push(p);
+    }
+    outItems.push({ ...it, images: paths });
+  }
+  return {
+    payload: {
+      app: "wardrobe", version: DATA_VERSION, exportedAt: new Date().toISOString(),
+      items: outItems, deleted: deleted || [], wearLog: wearLog || [], targets: targets || {},
+    },
+    uploads,
+  };
+}
+
+async function ghPushObj(cfg, payloadObj, parentSha, parentTreeSha, uploads, imgShas, allowGc = true) {
   const { owner, repo, branch, path } = cfg;
+  const entries = [];
+  const up = uploads || new Map();
+  // 1) 只上传远端还没有的图片（路径即内容哈希，有同名文件说明内容一致）
+  const needUpload = Array.from(up.keys()).filter((p) => !(imgShas && imgShas.has(p)));
+  let uploaded = 0;
+  for (const p of needUpload) {
+    const content = dataUrlToB64(up.get(p));
+    if (!content) continue;
+    const blob = await ghApi(cfg, `/repos/${owner}/${repo}/git/blobs`, {
+      method: "POST",
+      body: { content, encoding: "base64" },
+    });
+    entries.push({ path: p, mode: "100644", type: "blob", sha: blob.sha });
+    uploaded++;
+    if (needUpload.length > 3) setSyncLog(`正在上传图片 ${uploaded}/${needUpload.length}…`);
+  }
+  // 2) 清理远端已不再被任何单品引用的旧图片
+  if (allowGc && imgShas) {
+    const referenced = new Set();
+    (payloadObj.items || []).forEach((it) => (it.images || []).forEach((s) => { if (isImgPath(s)) referenced.add(s); }));
+    imgShas.forEach((sha, p) => {
+      if (!referenced.has(p)) entries.push({ path: p, mode: "100644", type: "blob", sha: null });
+    });
+  }
+  // 3) 写入 wardrobe.json（只有文字，通常几十 KB）
   const text = JSON.stringify(payloadObj, null, 1);
   const blob = await ghApi(cfg, `/repos/${owner}/${repo}/git/blobs`, {
     method: "POST",
     body: { content: b64utf8(text), encoding: "base64" },
   });
+  entries.push({ path, mode: "100644", type: "blob", sha: blob.sha });
   const newTree = await ghApi(cfg, `/repos/${owner}/${repo}/git/trees`, {
     method: "POST",
-    body: { base_tree: parentTreeSha, tree: [{ path, mode: "100644", type: "blob", sha: blob.sha }] },
+    body: { base_tree: parentTreeSha, tree: entries },
   });
   const stamp = new Date().toLocaleString("zh-CN", { hour12: false });
   const newCommit = await ghApi(cfg, `/repos/${owner}/${repo}/git/commits`, {
     method: "POST",
-    body: { message: `衣橱数据更新：${payloadObj.items.length} 件 (${stamp})`, tree: newTree.sha, parents: [parentSha] },
+    body: {
+      message: `衣橱数据更新：${payloadObj.items.length} 件${uploaded ? `，新增 ${uploaded} 张图` : ""} (${stamp})`,
+      tree: newTree.sha, parents: [parentSha],
+    },
   });
   try {
     await ghApi(cfg, `/repos/${owner}/${repo}/git/refs/heads/${branch}`, {
@@ -2764,7 +3862,7 @@ async function ghPushObj(cfg, payloadObj, parentSha, parentTreeSha) {
     }
     throw e;
   }
-  return newCommit.sha;
+  return { sha: newCommit.sha, uploaded };
 }
 
 /* ---------- 手动拉取 / 推送 ---------- */
@@ -2786,16 +3884,28 @@ async function ghPull() {
       );
       if (!ok) { setSyncLog("已取消拉取"); return; }
     }
-    state.items = incoming;
+    // 远端图片：本地已有的直接复用，缺的按内容 sha 下载回来
+    const needImgs = [];
+    incoming.forEach((it) => (it.images || []).forEach((s) => { if (isImgPath(s)) needImgs.push(s); }));
+    if (needImgs.length) {
+      setSyncLog(`正在下载图片（共 ${needImgs.length} 张，本地已有的跳过）…`);
+      await ghLoadImages(cfg, needImgs, remote.imgShas);
+    }
+    const hydrated = incoming.map(hydrateItem);
+    state.items = hydrated;
     state.tombstones = remote.payload.deleted;
+    state.wearLog = remote.payload.wearLog || [];
+    state.targets = remote.payload.targets || {};
     saveTomb();
-    await replaceAllStorage(incoming);
+    saveWearLog();
+    saveTargets();
+    await replaceAllStorage(hydrated);
     renderAll();
     ghSaveCfg(cfg);
     syncMeta.dirty = false; syncMeta.lastSyncAt = Date.now(); syncMeta.lastError = "";
     saveMeta(); updateSyncPill();
     const t = new Date().toLocaleTimeString();
-    setSyncLog(`✔ 拉取成功：${incoming.length} 件（${t}），已覆盖本地数据`, "ok");
+    setSyncLog(`✔ 拉取成功：${hydrated.length} 件（${t}），已覆盖本地数据`, "ok");
     toast("已从 GitHub 拉取");
   } catch (e) {
     console.error(e);
@@ -2813,22 +3923,24 @@ async function ghPush() {
     setSyncLog("正在推送…");
     const { owner, repo, path } = cfg;
 
-    const payloadObj = buildPayload();
-    const payload = JSON.stringify(payloadObj, null, 1);
+    const info = await toRemotePayload(state.items, state.tombstones || [], state.wearLog || [], state.targets || {});
+    const payload = JSON.stringify(info.payload, null, 1);
+    const imgCount = info.uploads.size;
     const ok = await confirmDialog(
       "推送到 GitHub",
-      `将把本地 ${state.items.length} 件单品（约 ${(new Blob([payload]).size / 1048576).toFixed(2)} MB）写入 ${owner}/${repo} 的 ${path}，会覆盖远端该文件。确定吗？`,
+      `将把本地 ${state.items.length} 件单品的文字数据（约 ${Math.max(1, Math.round(new Blob([payload]).size / 1024))} KB）写入 ${owner}/${repo} 的 ${path}；图片单独存到 images/ 目录（本次涉及 ${imgCount} 张，远端已有的不会重复上传）。确定吗？`,
       "推送", true
     );
     if (!ok) { setSyncLog("已取消推送"); return; }
 
     const remote = await ghFetchRemote(cfg);
-    const newSha = await ghPushObj(cfg, payloadObj, remote.parentSha, remote.parentTreeSha);
+    const pushed = await ghPushObj(cfg, info.payload, remote.parentSha, remote.parentTreeSha,
+      info.uploads, remote.imgShas, !remote.imgListTruncated);
 
     ghSaveCfg(cfg);
     syncMeta.dirty = false; syncMeta.lastSyncAt = Date.now(); syncMeta.lastError = "";
     saveMeta(); updateSyncPill();
-    setSyncLog(`✔ 推送成功：${state.items.length} 件，commit ${newSha.slice(0, 7)}`, "ok");
+    setSyncLog(`✔ 推送成功：${state.items.length} 件${pushed.uploaded ? `、新上传 ${pushed.uploaded} 张图` : ""}，commit ${pushed.sha.slice(0, 7)}`, "ok");
     toast("已推送到 GitHub");
   } catch (e) {
     console.error(e);
@@ -2892,15 +4004,25 @@ async function autoSync() {
       const remote = await ghFetchRemote(cfg);
       const rItems = remote.payload ? remote.payload.items : [];
       const rDel = remote.payload ? remote.payload.deleted : [];
-      const merged = mergeWardrobe(state.items, state.tombstones, rItems, rDel);
-      const localFp = fpOf(state.items, state.tombstones);
-      const mergedFp = fpOf(merged.items, merged.deleted);
-      const remoteFp = fpOf(rItems, rDel);  // 远端还没有数据文件时等价于空集合，避免空推一次
+      const rWear = remote.payload ? remote.payload.wearLog : [];
+      const rTargets = remote.payload ? remote.payload.targets : {};
+      const merged = mergeWardrobe(state.items, state.tombstones, rItems, rDel, state.wearLog, rWear, state.targets, rTargets);
+      const localFp = fpOf(state.items, state.tombstones, state.wearLog, state.targets);
+      const mergedFp = fpOf(merged.items, merged.deleted, merged.wearLog, merged.targets);
+      const remoteFp = fpOf(rItems, rDel, rWear, rTargets);  // 远端还没有数据文件时等价于空集合，避免空推一次
 
       if (mergedFp !== localFp) {
-        state.items = merged.items;
+        // 先把远端新到 / 本地缺的图片补齐，再更新本地（下载失败会中断，不会用缺图数据）
+        const needImgs = [];
+        merged.items.forEach((it) => (it.images || []).forEach((s) => { if (isImgPath(s)) needImgs.push(s); }));
+        if (needImgs.length) await ghLoadImages(cfg, needImgs, remote.imgShas);
+        state.items = merged.items.map(hydrateItem);
         state.tombstones = merged.deleted;
+        state.wearLog = merged.wearLog;
+        state.targets = merged.targets;
         saveTomb();
+        saveWearLog();
+        saveTargets();
         await replaceAllStorage(state.items);
         renderAll();
       }
@@ -2909,12 +4031,10 @@ async function autoSync() {
         saveMeta();
         return true;
       }
-      const payloadObj = {
-        app: "wardrobe", version: 2, exportedAt: new Date().toISOString(),
-        items: merged.items, deleted: merged.deleted,
-      };
+      const info = await toRemotePayload(merged.items, merged.deleted, merged.wearLog, merged.targets);
       try {
-        await ghPushObj(cfg, payloadObj, remote.parentSha, remote.parentTreeSha);
+        await ghPushObj(cfg, info.payload, remote.parentSha, remote.parentTreeSha,
+          info.uploads, remote.imgShas, !remote.imgListTruncated);
         syncMeta.dirty = false; syncMeta.lastSyncAt = Date.now(); syncMeta.lastError = "";
         saveMeta();
         return true;
@@ -2983,7 +4103,44 @@ function bindEvents() {
   $("#dailyStrip").addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDailyModal(); }
   });
+  // 穿搭日历入口：工具栏按钮 + 统计卡「本月穿搭记录」
+  $("#btnCalendar").addEventListener("click", () => openCalendar());
+  $("#statsRow").addEventListener("click", (e) => {
+    if (e.target.closest("[data-open-cal]")) openCalendar();
+  });
+  $("#calBody").addEventListener("click", (e) => {
+    const nav = e.target.closest("[data-cal-nav]");
+    if (nav) {
+      const step = Number(nav.dataset.calNav);
+      if (step === 0) { state.calMonth = todayStr().slice(0, 7); state.calSel = todayStr(); }
+      else shiftCalendarMonth(step);
+      renderCalendar();
+      return;
+    }
+    const cell = e.target.closest("[data-cal-date]");
+    if (cell) { state.calSel = cell.dataset.calDate; renderCalendar(); return; }
+    const open = e.target.closest("[data-cal-open]");
+    if (open) { openCalendarDay(open.dataset.calOpen); return; }
+    const pick = e.target.closest("[data-cal-pick]");
+    if (pick) { openPicker(pick.dataset.calPick); return; }
+    const del = e.target.closest("[data-cal-del]");
+    if (del) { removeWearLog(del.dataset.calDel); return; }
+    const item = e.target.closest("[data-cal-item]");
+    if (item) {
+      const it = state.items.find((i) => i.id === item.dataset.calItem);
+      if (it) openQuickView(it);
+    }
+  });
   $("#dailyBody").addEventListener("click", (e) => {
+    if (e.target.closest("#btnOpenCal")) {
+      closeModal("dailyModal");
+      openCalendar(state.dailyDate || undefined);
+      return;
+    }
+    if (e.target.closest("#btnManualPick") || e.target.closest("#btnDailyPick")) {
+      openPicker(state.dailyDate || todayStr());
+      return;
+    }
     if (e.target.closest("#btnDailyShuffle")) {
       state.dailySeed += 1;
       renderDailyView();
@@ -2993,6 +4150,28 @@ function bindEvents() {
       state.dailyDate = null;
       state.dailySeed = 0;
       renderDailyView();
+      return;
+    }
+    const logBtn = e.target.closest("[data-log-ids]");
+    if (logBtn) {
+      let ids = [];
+      try { ids = JSON.parse(logBtn.dataset.logIds); } catch (_) { ids = []; }
+      recordOutfit(ids, state.dailyDate || todayStr());
+      return;
+    }
+    const logDate = e.target.closest("[data-log-date]");
+    if (logDate) {
+      const d = logDate.dataset.logDate;
+      state.dailyDate = !d || d === todayStr() ? null : d;
+      state.dailySeed = 0;
+      renderDailyView();
+      const body = $("#dailyModal .sheet-body");
+      if (body) body.scrollTop = 0;
+      return;
+    }
+    const logDel = e.target.closest("[data-log-del]");
+    if (logDel) {
+      removeWearLog(logDel.dataset.logDel);
       return;
     }
     const row = e.target.closest("[data-daily-item]");
@@ -3014,7 +4193,34 @@ function bindEvents() {
       renderDailyView();
     }
   });
+  // 手动记录穿搭弹窗
+  $("#pickBody").addEventListener("click", (e) => {
+    const row = e.target.closest("[data-pick-id]");
+    if (!row) return;
+    const id = row.dataset.pickId;
+    if (state.pickIds.has(id)) state.pickIds.delete(id);
+    else state.pickIds.add(id);
+    const on = state.pickIds.has(id);
+    row.classList.toggle("on", on);
+    row.setAttribute("aria-pressed", String(on));
+    $("#pickCount").textContent = String(state.pickIds.size);
+    $("#btnPickSave").textContent = state.pickIds.size ? `保存记录（${state.pickIds.size} 件）` : "保存记录";
+  });
+  $("#pickBody").addEventListener("input", (e) => {
+    if (e.target.id === "pickKw") { state.pickKw = e.target.value; applyPickFilter(); }
+  });
+  $("#pickBody").addEventListener("change", (e) => {
+    if (e.target.id === "pickLoc") { state.pickLoc = e.target.value; applyPickFilter(); }
+  });
+  $("#btnPickSave").addEventListener("click", async () => {
+    const ids = Array.from(state.pickIds);
+    if (!ids.length) { toast("请先点选要记录的单品", true); return; }
+    const ds = state.pickDate || todayStr();
+    const ok = await recordOutfit(ids, ds);
+    if (ok) closeModal("pickModal");
+  });
   $("#fColor").addEventListener("input", updateColorWxHint);
+  $("#fWxEl").addEventListener("change", updateColorWxHint);
 
   // 筛选
   $("#searchInput").addEventListener("input", renderGrid);
@@ -3038,6 +4244,14 @@ function bindEvents() {
     renderGrid();
   });
 
+  // 闲置提醒
+  $("#idleStrip").addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-idle-id]");
+    if (!chip) return;
+    const it = state.items.find((i) => i.id === chip.dataset.idleId);
+    if (it) openQuickView(it);
+  });
+
   // 卡片：点击打开速览（只读）；批量模式下点击切换勾选
   $("#grid").addEventListener("click", (e) => {
     const card = e.target.closest(".card");
@@ -3058,10 +4272,18 @@ function bindEvents() {
     closeModal("cmpModal");
     if (it) openQuickView(it);
   });
+  let cmpTargetTimer = null;
+  $("#cmpBody").addEventListener("input", (e) => {
+    const inp = e.target.closest("[data-target-label]");
+    if (!inp) return;
+    setTargetValue(inp.dataset.targetCat, inp.dataset.targetLabel, inp.value);
+    clearTimeout(cmpTargetTimer);
+    cmpTargetTimer = setTimeout(renderCompareTable, 180);
+  });
   $("#cmpBody").addEventListener("change", (e) => {
     if (e.target.id === "cmpGroupSleeve") {
       state.cmpGroupSleeve = e.target.checked;
-      renderCompare();
+      renderCompareTable();
     }
   });
 
@@ -3267,15 +4489,21 @@ function bindEvents() {
 
 /* ================= 启动 ================= */
 async function init() {
+  hardenAutofill();
   initSelects();
   bindEvents();
   state.items = await loadAll();
   state.tombstones = loadTomb();
+  state.wearLog = loadWearLog();
+  state.targets = loadTargets();
   Object.assign(syncMeta, loadMeta());
   renderAll();
   updateSyncPill();
   if (storageMode === "ls") {
     toast("当前浏览器不支持 IndexedDB，已降级到本地存储（容量有限，请及时导出备份）", true);
+  } else if (navigator.storage && navigator.storage.persist) {
+    // 申请持久化存储，浏览器存储吃紧时也不会静默清掉本地衣橱与图片（无弹窗、不打扰）
+    navigator.storage.persist().catch(() => {});
   }
 
   // 自动同步触发点：打开页面、切回标签页、网络恢复、每分钟轮询、本地改动后（见 markLocalChange）
